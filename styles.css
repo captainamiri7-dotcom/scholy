@@ -204,5 +204,22 @@ body {
 .quick-card:focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
+}/* Placeholder sections: where the navigation and buttons scroll to */
+.placeholder {
+  max-width: 640px;
+  margin: 3rem auto 0;
+  padding-top: 1rem;
+  scroll-margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.placeholder h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.placeholder p {
+  margin: 0;
+  color: var(--muted);
 }
 
