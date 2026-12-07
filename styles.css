@@ -1,21 +1,106 @@
 /* SCHOLY design settings */
 
 :root {
-  --plum: #292139;        /* main brand colour */
-  --rose-gold: #B88D82;   /* accent colour */
-  --porcelain: #F6F0E8;   /* light background */
-  --lavender: #91849C;    /* secondary colour */
+  color-scheme: light;
 
-  --font-heading: "Playfair Display", serif;
-  --font-body: "Inter", sans-serif;
+  /* Approved brand colours */
+  --plum: #292139;
+  --rose-gold: #B88D82;
+  --porcelain: #F6F0E8;
+  --lavender: #91849C;
+
+  /* Fonts */
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  /* Theme colours: light mode */
+  --bg: #F6F0E8;
+  --surface: #FFFFFF;
+  --text: #292139;
+  --muted: #5E5470;
+  --border: rgba(41, 33, 57, 0.12);
+  --accent: #292139;
+  --on-accent: #F6F0E8;
+  --highlight: #B88D82;
+  --shadow-soft: 0 6px 24px rgba(41, 33, 57, 0.08);
+}
+
+/* Theme colours: dark mode (switched on in Step 9) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #1A1524;
+  --surface: #242032;
+  --text: #F6F0E8;
+  --muted: #B3A9C0;
+  --border: rgba(246, 240, 232, 0.12);
+  --accent: #B88D82;
+  --on-accent: #292139;
+  --highlight: #B88D82;
+  --shadow-soft: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 
 body {
-  background: var(--porcelain);
-  color: var(--plum);
+  margin: 0;
+  padding: 1.5rem 1.5rem 6rem;
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-heading);
+  color: var(--text);
+}
+
+/* Bottom navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.75rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.bottom-nav svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-nav a.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.bottom-nav a:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
 }
