@@ -1,4 +1,4 @@
-// SCHOLY motion: splash screen (about 8 seconds), hero entrance and scroll reveals.
+// SCHOLY motion: splash screen (8 seconds, timed to match the reference sequence), hero entrance and scroll reveals.
 (function () {
   if (!window.gsap) return;
 
@@ -33,50 +33,49 @@
       }
     });
 
-    // 1. Pause on the empty cream screen (0 to 0.6 seconds)
-    splashTl.to({}, { duration: 0.6 });
+    // Each step starts at an exact time (in seconds) on the 8-second timeline
 
-    // 2. The arch mark rises in and its rays settle (0.6 to 2.0 seconds)
+    // 0.2 to 2.0: the arch grows in from small, like the rays growing in the sample
     splashTl.fromTo(mark,
-      { opacity: 0, scale: 0.3, rotation: -10 },
-      { opacity: 1, scale: 1, rotation: 0, duration: 1.4, ease: 'back.out(1.6)' }
+      { opacity: 0, scale: 0.4 },
+      { opacity: 1, scale: 1, duration: 1.8, ease: 'power3.out' },
+      0.2
     );
 
-    // 3. A shockwave ring spreads out from the mark (1.4 to 3.4 seconds)
+    // 1.8 to 4.0: a shockwave ring spreads out from the arch
     splashTl.fromTo(burst,
-      { opacity: 0.8, scale: 0.4 },
-      { opacity: 0, scale: 5, duration: 2.0, ease: 'power2.out' },
-      '-=1.0'
+      { opacity: 0.7, scale: 0.4 },
+      { opacity: 0, scale: 5, duration: 2.2, ease: 'power2.out' },
+      1.8
     );
 
-    // 4. The name is wiped on from left to right, like the sample (2.0 to 3.6 seconds)
+    // 2.0 to 4.0: the name is wiped on from left to right
     splashTl.fromTo(word,
-      { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)', x: -12 },
-      { clipPath: 'inset(0% 0% 0% 0%)', x: 0, duration: 1.6, ease: 'power2.inOut' },
-      '-=0.6'
+      { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)' },
+      { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.0, ease: 'power2.inOut' },
+      2.0
     );
 
-    // 5. Hold so the full logo can be seen (3.6 to 5.8 seconds)
-    splashTl.to({}, { duration: 2.2 });
+    // 4.0 to 7.0: the full logo holds on screen (nothing moves)
 
-    // 6. The logo lifts and fades, arch first, then name (5.8 to 7.2 seconds)
+    // 7.0 to 7.7: the arch and name lift and fade, one after the other
     splashTl.to([mark, word], {
       opacity: 0,
-      y: -16,
-      duration: 1.0,
+      y: -14,
+      duration: 0.7,
       ease: 'power2.in',
-      stagger: 0.15
-    });
+      stagger: 0.1
+    }, 7.0);
 
-    // 7. The cream background clears (7.2 to 8.0 seconds)
+    // 7.6 to 8.0: the cream background clears
     splashTl.to(splash, {
       opacity: 0,
-      duration: 0.8,
+      duration: 0.4,
       ease: 'power2.inOut'
-    }, '-=0.2');
+    }, 7.6);
 
     // Home starts while the splash is finishing
-    heroStart = splashTl.duration() - 0.6;
+    heroStart = 7.5;
   }
 
   // Hero: the content rises into place at a relaxed pace
