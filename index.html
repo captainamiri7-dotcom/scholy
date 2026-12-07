@@ -9,10 +9,34 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
+  <main class="hero">
+    <p class="eyebrow">Discover. Learn. Understand. Excel.</p>
     <h1>SCHOLY</h1>
     <p>Knowledge without boundaries.</p>
+    <a class="hero-btn" href="#learn">Continue learning</a>
   </main>
+
+  <section class="quick-access" aria-labelledby="quick-title">
+    <h2 id="quick-title">Quick access</h2>
+    <div class="quick-grid">
+      <a class="quick-card" href="#learn">
+        <strong>Continue learning</strong>
+        <span>Pick up where you stopped</span>
+      </a>
+      <a class="quick-card" href="#quiz">
+        <strong>Explore quizzes</strong>
+        <span>Test what you know</span>
+      </a>
+      <a class="quick-card" href="#research">
+        <strong>Discover updates</strong>
+        <span>Education news and opportunities</span>
+      </a>
+      <a class="quick-card" href="#research">
+        <strong>Browse research</strong>
+        <span>Articles and learning resources</span>
+      </a>
+    </div>
+  </section>
 
   <nav class="bottom-nav">
     <a href="#home" class="active">
@@ -47,10 +71,9 @@
       gsap.registerPlugin(ScrollTrigger);
     }
 
-    // Checks whether the visitor has asked for less motion in their phone settings.
-    // Later animations will read this value and skip movement when it is true.
+    // Checks whether the visitor has asked for less motion in their phone settings
     window.SCHOLY_REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   </script>
-    <script src="motion.js"></script>
+  <script src="motion.js"></script>
 </body>
 </html>
