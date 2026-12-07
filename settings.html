@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | SCHOLY</title>
+
+  <!-- Sets the saved theme before the page is drawn, so there is no flash -->
+  <script>
+    (function () {
+      var mode = localStorage.getItem('scholy-theme') || 'system';
+      var dark = mode === 'dark' ||
+        (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Settings</h1>
+    <p class="page-intro">Choose how SCHOLY looks on this device.</p>
+
+    <h2 class="settings-label">Appearance</h2>
+    <div class="theme-options" role="group" aria-label="Theme">
+      <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="theme-option" data-theme-choice="system" aria-pressed="false">System</button>
+    </div>
+
+    <p class="settings-note">Language and notification options will appear here.</p>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="quiz.html">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>
+      <span>Quiz</span>
+    </a>
+    <a href="research.html">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <span>Research</span>
+    </a>
+    <a href="learn.html">
+      <svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+      <span>Learn</span>
+    </a>
+    <a href="settings.html" class="active" aria-current="page">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="18" r="2"/></svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <!-- Theme buttons: switch the theme and remember the choice on every page -->
+  <script>
+    (function () {
+      var KEY = 'scholy-theme';
+      var buttons = document.querySelectorAll('[data-theme-choice]');
+
+      function apply(mode) {
+        var dark = mode === 'dark' ||
+          (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+
+        for (var i = 0; i < buttons.length; i++) {
+          var isCurrent = buttons[i].getAttribute('data-theme-choice') === mode;
+          buttons[i].setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        }
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function (event) {
+          var mode = event.currentTarget.getAttribute('data-theme-choice');
+          try { localStorage.setItem(KEY, mode); } catch (e) {}
+          apply(mode);
+        });
+      }
+
+      var saved = 'system';
+      try { saved = localStorage.getItem(KEY) || 'system'; } catch (e) {}
+      apply(saved);
+    })();
+  </script>
+</body>
+</html>
