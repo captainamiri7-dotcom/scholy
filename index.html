@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SCHOLY</title>
+
+  <!-- Sets the saved theme before the page is drawn, so there is no flash -->
+  <script>
+    (function () {
+      var mode = localStorage.getItem('scholy-theme') || 'system';
+      var dark = mode === 'dark' ||
+        (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
@@ -55,7 +66,13 @@
 
   <section class="placeholder" id="settings">
     <h2>Settings</h2>
-    <p>Appearance, language and notification options will appear here.</p>
+    <h3 class="settings-label">Appearance</h3>
+    <div class="theme-options" role="group" aria-label="Theme">
+      <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="theme-option" data-theme-choice="system" aria-pressed="false">System</button>
+    </div>
+    <p class="settings-note">Language and notification options will appear here.</p>
   </section>
 
   <nav class="bottom-nav">
@@ -94,6 +111,38 @@
     // Checks whether the visitor has asked for less motion in their phone settings
     window.SCHOLY_REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   </script>
+
+  <!-- Theme buttons: switch the theme and remember the choice -->
+  <script>
+    (function () {
+      var KEY = 'scholy-theme';
+      var buttons = document.querySelectorAll('[data-theme-choice]');
+
+      function apply(mode) {
+        var dark = mode === 'dark' ||
+          (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+
+        for (var i = 0; i < buttons.length; i++) {
+          var isCurrent = buttons[i].getAttribute('data-theme-choice') === mode;
+          buttons[i].setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        }
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function (event) {
+          var mode = event.currentTarget.getAttribute('data-theme-choice');
+          try { localStorage.setItem(KEY, mode); } catch (e) {}
+          apply(mode);
+        });
+      }
+
+      var saved = 'system';
+      try { saved = localStorage.getItem(KEY) || 'system'; } catch (e) {}
+      apply(saved);
+    })();
+  </script>
+
   <script src="motion.js"></script>
 </body>
 </html>
