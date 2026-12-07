@@ -1,0 +1,21 @@
+/* SCHOLY design settings */
+
+:root {
+  --plum: #292139;        /* main brand colour */
+  --rose-gold: #B88D82;   /* accent colour */
+  --porcelain: #F6F0E8;   /* light background */
+  --lavender: #91849C;    /* secondary colour */
+
+  --font-heading: "Playfair Display", serif;
+  --font-body: "Inter", sans-serif;
+}
+
+body {
+  background: var(--porcelain);
+  color: var(--plum);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+}
