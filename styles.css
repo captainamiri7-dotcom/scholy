@@ -253,3 +253,18 @@ h3 {
   margin-top: 1rem;
   color: var(--muted);
 }
+/* Standalone pages (Settings and the other tabs) */
+.page {
+  max-width: 640px;
+  margin: 2rem auto 0;
+}
+
+.page h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2.2rem;
+}
+
+.page-intro {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
