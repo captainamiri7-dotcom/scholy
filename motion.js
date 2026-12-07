@@ -33,33 +33,33 @@
       }
     });
 
-    // 1. Pause on the empty cream screen (0.0 to 0.8 seconds)
-    splashTl.to({}, { duration: 0.8 });
+    // 1. Pause on the empty cream screen (0 to 0.6 seconds)
+    splashTl.to({}, { duration: 0.6 });
 
-    // 2. The arch rises in with a soft overshoot (0.8 to 2.2 seconds)
+    // 2. The arch mark rises in and its rays settle (0.6 to 2.0 seconds)
     splashTl.fromTo(mark,
       { opacity: 0, scale: 0.3, rotation: -10 },
       { opacity: 1, scale: 1, rotation: 0, duration: 1.4, ease: 'back.out(1.6)' }
     );
 
-    // 3. A shockwave ring spreads slowly out from the mark (2.0 to 4.0 seconds)
+    // 3. A shockwave ring spreads out from the mark (1.4 to 3.4 seconds)
     splashTl.fromTo(burst,
       { opacity: 0.8, scale: 0.4 },
       { opacity: 0, scale: 5, duration: 2.0, ease: 'power2.out' },
-      '<0.2'
+      '-=1.0'
     );
 
-    // 4. The name glides out to the right of the arch (2.4 to 4.0 seconds)
+    // 4. The name is wiped on from left to right, like the sample (2.0 to 3.6 seconds)
     splashTl.fromTo(word,
-      { opacity: 0, x: -50, scale: 0.85 },
-      { opacity: 1, x: 0, scale: 1, duration: 1.6, ease: 'power3.out' },
-      '+=0.2'
+      { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)', x: -12 },
+      { clipPath: 'inset(0% 0% 0% 0%)', x: 0, duration: 1.6, ease: 'power2.inOut' },
+      '-=0.6'
     );
 
-    // 5. Hold so the full logo can be seen (4.0 to 6.2 seconds)
+    // 5. Hold so the full logo can be seen (3.6 to 5.8 seconds)
     splashTl.to({}, { duration: 2.2 });
 
-    // 6. The logo lifts and fades, arch first, then name (6.2 to 7.4 seconds)
+    // 6. The logo lifts and fades, arch first, then name (5.8 to 7.2 seconds)
     splashTl.to([mark, word], {
       opacity: 0,
       y: -16,
