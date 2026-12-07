@@ -287,3 +287,19 @@ button {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
+/* Splash screen: shown once per visit, then fades away */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F6F0E8;
+}
+
+.splash-logo {
+  width: min(260px, 70vw);
+  height: auto;
+  mix-blend-mode: multiply;
+}
