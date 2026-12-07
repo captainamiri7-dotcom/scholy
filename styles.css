@@ -107,3 +107,20 @@ body {
   outline: 2px solid var(--rose-gold);
   outline-offset: 2px;
 }
+/* Fit all five navigation items on the screen */
+.bottom-nav {
+  left: 0;
+  right: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.bottom-nav a {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 2px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
