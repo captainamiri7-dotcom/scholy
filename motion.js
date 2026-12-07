@@ -1,4 +1,4 @@
-// SCHOLY motion: explosive splash, hero entrance and scroll reveals.
+// SCHOLY motion: splash screen (about 8 seconds), hero entrance and scroll reveals.
 (function () {
   if (!window.gsap) return;
 
@@ -33,85 +33,89 @@
       }
     });
 
-    // 1. The arch slams in, overshoots, and settles
+    // 1. Pause on the empty cream screen (0.0 to 0.8 seconds)
+    splashTl.to({}, { duration: 0.8 });
+
+    // 2. The arch rises in with a soft overshoot (0.8 to 2.2 seconds)
     splashTl.fromTo(mark,
-      { opacity: 0, scale: 0.2, rotation: -12 },
-      { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(2.2)' }
+      { opacity: 0, scale: 0.3, rotation: -10 },
+      { opacity: 1, scale: 1, rotation: 0, duration: 1.4, ease: 'back.out(1.6)' }
     );
 
-    // 2. Shockwave ring bursts out from the mark, with a coral flash behind it
+    // 3. A shockwave ring spreads slowly out from the mark (2.0 to 4.0 seconds)
     splashTl.fromTo(burst,
-      { opacity: 0.9, scale: 0.3 },
-      { opacity: 0, scale: 6, duration: 0.6, ease: 'power3.out' },
-      '<'
+      { opacity: 0.8, scale: 0.4 },
+      { opacity: 0, scale: 5, duration: 2.0, ease: 'power2.out' },
+      '<0.2'
     );
 
-    // 3. The name shoots out beside the arch
+    // 4. The name glides out to the right of the arch (2.4 to 4.0 seconds)
     splashTl.fromTo(word,
-      { opacity: 0, x: -60, scale: 0.6 },
-      { opacity: 1, x: 0, scale: 1, duration: 0.4, ease: 'expo.out' },
-      '-=0.35'
+      { opacity: 0, x: -50, scale: 0.85 },
+      { opacity: 1, x: 0, scale: 1, duration: 1.6, ease: 'power3.out' },
+      '+=0.2'
     );
 
-    // 4. Short hold
-    splashTl.to({}, { duration: 0.3 });
+    // 5. Hold so the full logo can be seen (4.0 to 6.2 seconds)
+    splashTl.to({}, { duration: 2.2 });
 
-    // 5. Snap away: everything lifts and the background clears
+    // 6. The logo lifts and fades, arch first, then name (6.2 to 7.4 seconds)
     splashTl.to([mark, word], {
       opacity: 0,
-      y: -18,
-      duration: 0.35,
-      ease: 'power3.in',
-      stagger: 0.04
+      y: -16,
+      duration: 1.0,
+      ease: 'power2.in',
+      stagger: 0.15
     });
+
+    // 7. The cream background clears (7.2 to 8.0 seconds)
     splashTl.to(splash, {
       opacity: 0,
-      scale: 1.05,
-      duration: 0.4,
-      ease: 'power2.in'
+      duration: 0.8,
+      ease: 'power2.inOut'
     }, '-=0.2');
 
     // Home starts while the splash is finishing
-    heroStart = splashTl.duration() - 0.35;
+    heroStart = splashTl.duration() - 0.6;
   }
 
-  // Hero: the content snaps into place
-  var intro = gsap.timeline({ delay: heroStart, defaults: { ease: 'power4.out' } });
+  // Hero: the content rises into place at a relaxed pace
+  var intro = gsap.timeline({ delay: heroStart, defaults: { ease: 'power3.out' } });
 
   intro
-    .from('.eyebrow', { opacity: 0, y: 18, duration: 0.45 })
-    .from('.hero h1', { opacity: 0, y: 36, scale: 0.92, duration: 0.6 }, '-=0.3')
-    .from('.hero > p:not(.eyebrow)', { opacity: 0, y: 20, duration: 0.45 }, '-=0.4')
-    .from('.hero-btn', { opacity: 0, y: 18, scale: 0.9, duration: 0.45, ease: 'back.out(2)' }, '-=0.35')
-    .from('.bottom-nav a', { opacity: 0, y: 24, duration: 0.4, stagger: 0.05 }, '-=0.4');
+    .from('.eyebrow', { opacity: 0, y: 20, duration: 0.8 })
+    .from('.hero h1', { opacity: 0, y: 40, scale: 0.94, duration: 1.0 }, '-=0.5')
+    .from('.hero > p:not(.eyebrow)', { opacity: 0, y: 24, duration: 0.8 }, '-=0.6')
+    .from('.hero-btn', { opacity: 0, y: 22, scale: 0.92, duration: 0.8, ease: 'back.out(1.6)' }, '-=0.5')
+    .from('.bottom-nav a', { opacity: 0, y: 26, duration: 0.7, stagger: 0.1 }, '-=0.5');
 
   // Scroll reveals need ScrollTrigger
   if (!window.ScrollTrigger) return;
 
   gsap.from('.quick-access h2', {
     opacity: 0,
-    y: 30,
-    duration: 0.5,
-    ease: 'power4.out',
+    y: 36,
+    duration: 0.9,
+    ease: 'power3.out',
     scrollTrigger: { trigger: '.quick-access', start: 'top 92%', once: true }
   });
 
   gsap.from('.quick-card', {
     opacity: 0,
-    y: 40,
+    y: 50,
     scale: 0.94,
-    duration: 0.5,
-    ease: 'power4.out',
-    stagger: 0.08,
+    duration: 0.9,
+    ease: 'power3.out',
+    stagger: 0.15,
     scrollTrigger: { trigger: '.quick-grid', start: 'top 95%', once: true }
   });
 
   gsap.utils.toArray('.placeholder').forEach(function (section) {
     gsap.from(section, {
       opacity: 0,
-      y: 40,
-      duration: 0.6,
-      ease: 'power4.out',
+      y: 50,
+      duration: 1,
+      ease: 'power3.out',
       scrollTrigger: { trigger: section, start: 'top 92%', once: true }
     });
   });
