@@ -25,7 +25,7 @@
   --shadow-soft: 0 6px 24px rgba(41, 33, 57, 0.08);
 }
 
-/* Theme colours: dark mode (switched on in Step 9) */
+/* Theme colours: dark mode (chosen in Settings) */
 html[data-theme="dark"] {
   color-scheme: dark;
 
@@ -55,36 +55,37 @@ h3 {
   font-family: var(--font-heading);
   color: var(--text);
 }
-/* Bottom navigation */
-body {
-  padding-bottom: 96px;
-}
 
+/* Bottom navigation */
 .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  background: var(--porcelain);
-  border-top: 1px solid rgba(41, 33, 57, 0.08);
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0px));
   z-index: 100;
 }
 
 .bottom-nav a {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-width: 56px;
-  padding: 8px 12px;
+  padding: 8px 2px;
   border-radius: 16px;
-  color: #5E5470;
+  color: var(--muted);
   text-decoration: none;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
+  white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -99,31 +100,15 @@ body {
 }
 
 .bottom-nav a.active {
-  background: var(--plum);
-  color: var(--porcelain);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .bottom-nav a:focus-visible {
-  outline: 2px solid var(--rose-gold);
+  outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
-/* Fit all five navigation items on the screen */
-.bottom-nav {
-  left: 0;
-  right: 0;
-  width: 100%;
-  box-sizing: border-box;
-  padding-left: 4px;
-  padding-right: 4px;
-}
 
-.bottom-nav a {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 8px 2px;
-  font-size: 0.7rem;
-  white-space: nowrap;
-}
 /* Home: hero */
 .hero {
   max-width: 640px;
@@ -135,7 +120,7 @@ body {
   font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #5E5470;
+  color: var(--muted);
 }
 
 .hero-btn {
@@ -204,7 +189,9 @@ body {
 .quick-card:focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
-}/* Placeholder sections: where the navigation and buttons scroll to */
+}
+
+/* Placeholder sections: where the navigation and buttons scroll to */
 .placeholder {
   max-width: 640px;
   margin: 3rem auto 0;
@@ -223,3 +210,46 @@ body {
   color: var(--muted);
 }
 
+/* Settings: theme buttons */
+.settings-label {
+  margin: 1.5rem 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  max-width: 420px;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.theme-option {
+  padding: 0.7rem 0.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-option[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.settings-note {
+  margin-top: 1rem;
+  color: var(--muted);
+}
