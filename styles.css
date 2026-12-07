@@ -55,8 +55,11 @@ h3 {
   font-family: var(--font-heading);
   color: var(--text);
 }
-
 /* Bottom navigation */
+body {
+  padding-bottom: 96px;
+}
+
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -65,8 +68,8 @@ h3 {
   display: flex;
   justify-content: space-around;
   align-items: center;
-  background: var(--bg);
-  border-top: 1px solid var(--border);
+  background: var(--porcelain);
+  border-top: 1px solid rgba(41, 33, 57, 0.08);
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
   z-index: 100;
 }
@@ -79,7 +82,7 @@ h3 {
   min-width: 56px;
   padding: 8px 12px;
   border-radius: 16px;
-  color: var(--muted);
+  color: #5E5470;
   text-decoration: none;
   font-size: 0.75rem;
   transition: background 0.2s ease, color 0.2s ease;
@@ -96,11 +99,11 @@ h3 {
 }
 
 .bottom-nav a.active {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--plum);
+  color: var(--porcelain);
 }
 
 .bottom-nav a:focus-visible {
-  outline: 2px solid var(--highlight);
+  outline: 2px solid var(--rose-gold);
   outline-offset: 2px;
 }
