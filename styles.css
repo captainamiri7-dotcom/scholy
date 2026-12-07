@@ -124,3 +124,85 @@ body {
   font-size: 0.7rem;
   white-space: nowrap;
 }
+/* Home: hero */
+.hero {
+  max-width: 640px;
+  margin: 2rem auto 0;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5E5470;
+}
+
+.hero-btn {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Home: quick access cards */
+.quick-access {
+  max-width: 640px;
+  margin: 3rem auto 0;
+}
+
+.quick-access h2 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .quick-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.quick-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.quick-card strong {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+}
+
+.quick-card span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .quick-card:hover {
+    border-color: var(--highlight);
+  }
+}
+
+.hero-btn:focus-visible,
+.quick-card:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
