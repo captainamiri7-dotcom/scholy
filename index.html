@@ -36,5 +36,20 @@
       <span>Settings</span>
     </a>
   </nav>
+
+  <!-- Animation libraries (GSAP 3.12.5, free to use) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    // Register ScrollTrigger, so scroll-based animations can use it later
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+
+    // Checks whether the visitor has asked for less motion in their phone settings.
+    // Later animations will read this value and skip movement when it is true.
+    window.SCHOLY_REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  </script>
 </body>
 </html>
