@@ -64,19 +64,8 @@
     <p>Your courses, lessons and saved resources will appear here.</p>
   </section>
 
-  <section class="placeholder" id="settings">
-    <h2>Settings</h2>
-    <h3 class="settings-label">Appearance</h3>
-    <div class="theme-options" role="group" aria-label="Theme">
-      <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">Light</button>
-      <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      <button type="button" class="theme-option" data-theme-choice="system" aria-pressed="false">System</button>
-    </div>
-    <p class="settings-note">Language and notification options will appear here.</p>
-  </section>
-
   <nav class="bottom-nav">
-    <a href="#home" class="active">
+    <a href="index.html" class="active" aria-current="page">
       <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
       <span>Home</span>
     </a>
@@ -92,7 +81,7 @@
       <svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
       <span>Learn</span>
     </a>
-    <a href="#settings">
+    <a href="settings.html">
       <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="18" r="2"/></svg>
       <span>Settings</span>
     </a>
@@ -111,38 +100,6 @@
     // Checks whether the visitor has asked for less motion in their phone settings
     window.SCHOLY_REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   </script>
-
-  <!-- Theme buttons: switch the theme and remember the choice -->
-  <script>
-    (function () {
-      var KEY = 'scholy-theme';
-      var buttons = document.querySelectorAll('[data-theme-choice]');
-
-      function apply(mode) {
-        var dark = mode === 'dark' ||
-          (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-
-        for (var i = 0; i < buttons.length; i++) {
-          var isCurrent = buttons[i].getAttribute('data-theme-choice') === mode;
-          buttons[i].setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
-        }
-      }
-
-      for (var i = 0; i < buttons.length; i++) {
-        buttons[i].addEventListener('click', function (event) {
-          var mode = event.currentTarget.getAttribute('data-theme-choice');
-          try { localStorage.setItem(KEY, mode); } catch (e) {}
-          apply(mode);
-        });
-      }
-
-      var saved = 'system';
-      try { saved = localStorage.getItem(KEY) || 'system'; } catch (e) {}
-      apply(saved);
-    })();
-  </script>
-
   <script src="motion.js"></script>
 </body>
 </html>
