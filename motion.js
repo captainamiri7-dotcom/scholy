@@ -1,4 +1,4 @@
-// SCHOLY motion: splash screen (6 seconds, same sequence as the reference), hero entrance and scroll reveals.
+// SCHOLY motion: splash screen (4 seconds, ring before name), hero entrance and scroll reveals.
 (function () {
   if (!window.gsap) return;
 
@@ -33,49 +33,49 @@
       }
     });
 
-    // Each step starts at an exact time (in seconds) on the 6-second timeline
+    // Each step starts at an exact time (in seconds) on the 4-second timeline
 
-    // 0.15 to 1.5: the arch grows in from small
+    // 0.1 to 1.0: the arch grows in from small
     splashTl.fromTo(mark,
       { opacity: 0, scale: 0.4 },
-      { opacity: 1, scale: 1, duration: 1.35, ease: 'power3.out' },
-      0.15
+      { opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' },
+      0.1
     );
 
-    // 1.35 to 3.0: a shockwave ring spreads out from the arch
+    // 0.5 to 1.4: the shockwave ring appears and spreads out (before the name)
     splashTl.fromTo(burst,
       { opacity: 0.7, scale: 0.4 },
-      { opacity: 0, scale: 5, duration: 1.65, ease: 'power2.out' },
-      1.35
+      { opacity: 0, scale: 5, duration: 0.9, ease: 'power2.out' },
+      0.5
     );
 
-    // 1.5 to 3.0: the name is wiped on from left to right
+    // 1.2 to 2.2: the name is wiped on from left to right (after the ring)
     splashTl.fromTo(word,
       { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power2.inOut' },
-      1.5
+      { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.0, ease: 'power2.inOut' },
+      1.2
     );
 
-    // 3.0 to 5.25: the full logo holds on screen (nothing moves)
+    // 2.2 to 3.2: the full logo holds on screen (nothing moves)
 
-    // 5.25 to 5.8: the arch and name lift and fade, one after the other
+    // 3.2 to 3.6: the arch and name lift and fade, one after the other
     splashTl.to([mark, word], {
       opacity: 0,
-      y: -12,
-      duration: 0.525,
+      y: -10,
+      duration: 0.3,
       ease: 'power2.in',
-      stagger: 0.075
-    }, 5.25);
+      stagger: 0.05
+    }, 3.2);
 
-    // 5.7 to 6.0: the cream background clears
+    // 3.5 to 4.0: the cream background clears
     splashTl.to(splash, {
       opacity: 0,
-      duration: 0.3,
+      duration: 0.5,
       ease: 'power2.inOut'
-    }, 5.7);
+    }, 3.5);
 
     // Home starts while the splash is finishing
-    heroStart = 5.6;
+    heroStart = 3.4;
   }
 
   // Hero: the content rises into place at a relaxed pace
