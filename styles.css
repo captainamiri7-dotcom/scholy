@@ -338,3 +338,18 @@ h3 {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
   }
+/* Splash: the name and the line beneath it */
+.splash-text {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.splash-line {
+  height: 2px;
+  margin-top: 6px;
+  background: #B88D82;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
