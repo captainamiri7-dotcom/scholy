@@ -22,7 +22,7 @@
   <style>
     [hidden] { display: none !important; }
 
-    /* Pill choices (used for mode, difficulty and category) */
+    /* Pill choices */
     .qz-pills {
       display: grid;
       grid-auto-flow: column;
@@ -153,6 +153,69 @@
 
     .test-card { margin-top: 1.25rem; }
 
+    /* Exam screen */
+    .cbt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .cbt-label {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cbt-top strong { font-family: var(--font-heading); font-size: 1rem; color: var(--text); }
+
+    .cbt-timer {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cbt-timer.is-low { color: #A33A3A; }
+
+    .navigator {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(2.3rem, 1fr));
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
+    .nav-num {
+      padding: 0.5rem 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-num.is-answered {
+      background: #2E7D5B;
+      border-color: #2E7D5B;
+      color: #FFFFFF;
+    }
+
+    .nav-num.is-current {
+      outline: 2px solid var(--highlight);
+      outline-offset: 2px;
+    }
+
     .qz-nav {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -179,6 +242,56 @@
 
     .qz-nav-btn:disabled { opacity: 0.5; cursor: default; }
 
+    .cbt-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    /* Calculator */
+    .calc {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .calc-display {
+      min-height: 2.4rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 1.1rem;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+
+    .calc-key {
+      padding: 0.75rem 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .calc-key.is-op { color: var(--accent); }
+    .calc-key.is-eq { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+    /* Quick quiz and results */
     .quiz-progress { margin-top: 1.5rem; }
 
     .quiz-bar {
@@ -369,26 +482,75 @@
       </div>
 
       <section id="test-area" hidden>
+        <div class="cbt-top">
+          <div>
+            <span class="cbt-label">Candidate</span>
+            <strong id="cbt-name"></strong>
+          </div>
+          <div class="cbt-timer" id="cbt-timer" aria-live="off">00:00</div>
+        </div>
+
         <div class="quiz-progress">
           <span id="test-progress"></span>
           <div class="quiz-bar"><div id="test-bar"></div></div>
         </div>
+
+        <div id="navigator" class="navigator" aria-label="Question navigator"></div>
+        <p class="qz-note">Green numbers are answered. Tap any number to go to that question.</p>
+
         <p id="test-subject" class="qz-label"></p>
         <h2 id="test-q"></h2>
         <div id="test-options" class="quiz-options"></div>
+
         <div class="qz-nav">
           <button id="prev-q" class="qz-nav-btn" type="button">Previous</button>
           <button id="next-q" class="qz-nav-btn primary" type="button">Next question</button>
+        </div>
+
+        <div class="cbt-actions">
+          <button id="calc-toggle" class="qz-nav-btn" type="button">Calculator</button>
+          <button id="submit-exam" class="qz-nav-btn primary" type="button">Submit examination</button>
+        </div>
+        <p id="submit-note" class="qz-note" role="status"></p>
+
+        <div id="calculator" class="calc" hidden>
+          <div id="calc-display" class="calc-display">0</div>
+          <div class="calc-grid">
+            <button class="calc-key" type="button" data-v="7">7</button>
+            <button class="calc-key" type="button" data-v="8">8</button>
+            <button class="calc-key" type="button" data-v="9">9</button>
+            <button class="calc-key is-op" type="button" data-v="/">÷</button>
+            <button class="calc-key" type="button" data-v="4">4</button>
+            <button class="calc-key" type="button" data-v="5">5</button>
+            <button class="calc-key" type="button" data-v="6">6</button>
+            <button class="calc-key is-op" type="button" data-v="*">×</button>
+            <button class="calc-key" type="button" data-v="1">1</button>
+            <button class="calc-key" type="button" data-v="2">2</button>
+            <button class="calc-key" type="button" data-v="3">3</button>
+            <button class="calc-key is-op" type="button" data-v="-">−</button>
+            <button class="calc-key" type="button" data-v="0">0</button>
+            <button class="calc-key" type="button" data-v=".">.</button>
+            <button class="calc-key" type="button" data-v="(">(</button>
+            <button class="calc-key is-op" type="button" data-v="+">+</button>
+            <button class="calc-key" type="button" data-v=")">)</button>
+            <button class="calc-key" type="button" data-v="C">C</button>
+            <button class="calc-key" type="button" data-v="BK">⌫</button>
+            <button class="calc-key is-eq" type="button" data-v="=">=</button>
+          </div>
+          <p class="qz-note">Practice calculator. Use brackets for grouping.</p>
         </div>
       </section>
 
       <section id="test-result" hidden>
         <h2 id="greeting"></h2>
+        <p id="time-note" class="qz-note"></p>
         <div id="subject-scores"></div>
         <p id="overall" class="qz-score"></p>
-        <h2 class="settings-label">Corrections</h2>
-        <div id="corrections"></div>
-        <button id="new-test" class="hero-btn" type="button">Take another test</button>
+        <button id="toggle-review" class="qz-nav-btn" type="button" style="margin-top: 1rem; width: 100%;">Review answers</button>
+        <div id="corrections-wrap" hidden>
+          <div id="corrections"></div>
+        </div>
+        <button id="new-test" class="hero-btn" type="button">Return to start</button>
       </section>
     </div>
 
@@ -595,7 +757,7 @@
         reviewEl.innerHTML = '';
         review.forEach(function (item, n) {
           var box = document.createElement('div');
-          box.className = 'quiz-review';
+          box.className = 'quiz-review ' + (item.wasRight ? 'is-right' : 'is-wrong');
 
           var title = document.createElement('strong');
           title.textContent = (n + 1) + '. ' + item.question;
@@ -679,14 +841,15 @@
       });
     })();
 
-    // TEST MODE
+    // TEST MODE (exam style: one timer, navigator, calculator, submit and review)
     (function () {
-      // Same server as Quick quiz. Change PER_SUBJECT to change how many questions each subject gets.
+      // Same server as Quick quiz
       var WORKER_URL = 'https://scholy.vercel.app/api/quiz';
       var HISTORY_KEY = 'scholy-quiz-history';
       var NAME_KEY = 'scholy-candidate-name';
       var PER_SUBJECT = 20;
       var TEST_LEVEL = 'Intermediate';
+      var SECONDS_PER_QUESTION = 60;
 
       var SUGGESTIONS = {
         'Science': ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Agricultural science', 'Health science'],
@@ -700,6 +863,10 @@
       var items = [];
       var pos = 0;
       var category = 'Science';
+      var timerId = null;
+      var timeLeft = 0;
+      var submitted = false;
+      var confirming = false;
 
       var candidateInput = document.getElementById('candidate');
       var suggestWrap = document.getElementById('suggest-chips');
@@ -711,6 +878,9 @@
       var testStatus = document.getElementById('test-status');
       var setupEl = document.getElementById('test-setup');
       var testArea = document.getElementById('test-area');
+      var cbtName = document.getElementById('cbt-name');
+      var cbtTimer = document.getElementById('cbt-timer');
+      var navigator_ = document.getElementById('navigator');
       var testProgress = document.getElementById('test-progress');
       var testBar = document.getElementById('test-bar');
       var testSubject = document.getElementById('test-subject');
@@ -718,10 +888,18 @@
       var testOptions = document.getElementById('test-options');
       var prevBtn = document.getElementById('prev-q');
       var nextBtn = document.getElementById('next-q');
+      var submitBtn = document.getElementById('submit-exam');
+      var submitNote = document.getElementById('submit-note');
+      var calcToggle = document.getElementById('calc-toggle');
+      var calcEl = document.getElementById('calculator');
+      var calcDisplay = document.getElementById('calc-display');
       var resultEl = document.getElementById('test-result');
       var greeting = document.getElementById('greeting');
+      var timeNote = document.getElementById('time-note');
       var subjectScores = document.getElementById('subject-scores');
       var overall = document.getElementById('overall');
+      var toggleReview = document.getElementById('toggle-review');
+      var correctionsWrap = document.getElementById('corrections-wrap');
       var corrections = document.getElementById('corrections');
       var newTestBtn = document.getElementById('new-test');
       var historyArea = document.getElementById('history-area');
@@ -783,7 +961,8 @@
           testNote.textContent = 'Add at least one subject. Each subject gets ' + PER_SUBJECT + ' questions.';
         } else {
           testNote.textContent = subjects.length + (subjects.length === 1 ? ' subject' : ' subjects') +
-            ' selected. Each gets ' + PER_SUBJECT + ' questions. Tap a subject to remove it.';
+            ' selected. Each gets ' + PER_SUBJECT + ' questions, with ' + (SECONDS_PER_QUESTION / 60) +
+            ' minute per question on one timer. Tap a subject to remove it.';
         }
       }
 
@@ -842,38 +1021,100 @@
 
         startBtn.disabled = true;
         prepareAll(subjects.slice(), 0, []).then(function (groups) {
-          items = [];
-          groups.forEach(function (group) {
-            group.questions.forEach(function (q, n) {
-              items.push({
-                subject: group.subject,
-                number: n + 1,
-                total: group.questions.length,
-                question: q.question,
-                options: q.options,
-                answer: q.answer,
-                explanation: q.explanation,
-                chosen: null
-              });
-            });
-          });
-
-          pos = 0;
-          setTestStatus('');
-          setupEl.hidden = true;
-          resultEl.hidden = true;
-          testArea.hidden = false;
-          renderItem();
+          startExam(groups);
         }).catch(function (err) {
           setTestStatus(err.message || 'Something went wrong. Please try again.');
           startBtn.disabled = subjects.length === 0;
         });
       });
 
-      // During the test, no answers are revealed. Corrections come at the end.
+      function startExam(groups) {
+        items = [];
+        groups.forEach(function (group) {
+          group.questions.forEach(function (q, n) {
+            items.push({
+              subject: group.subject,
+              number: n + 1,
+              total: group.questions.length,
+              question: q.question,
+              options: q.options,
+              answer: q.answer,
+              explanation: q.explanation,
+              chosen: null
+            });
+          });
+        });
+
+        pos = 0;
+        submitted = false;
+        confirming = false;
+        timeLeft = items.length * SECONDS_PER_QUESTION;
+
+        setTestStatus('');
+        setupEl.hidden = true;
+        resultEl.hidden = true;
+        testArea.hidden = false;
+        calcEl.hidden = true;
+        submitNote.textContent = '';
+        cbtName.textContent = candidateName();
+
+        renderNavigator();
+        renderItem();
+        updateTimer();
+
+        clearInterval(timerId);
+        timerId = setInterval(tick, 1000);
+      }
+
+      function tick() {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          submitNote.textContent = 'Time is up. Your answers have been submitted.';
+          finishExam(true);
+        }
+      }
+
+      function formatTime(seconds) {
+        var m = Math.floor(seconds / 60);
+        var s = seconds % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function updateTimer() {
+        cbtTimer.textContent = formatTime(Math.max(timeLeft, 0));
+        cbtTimer.classList.toggle('is-low', timeLeft <= 60);
+      }
+
+      function answeredCount() {
+        return items.filter(function (it) { return it.chosen !== null; }).length;
+      }
+
+      function renderNavigator() {
+        navigator_.innerHTML = '';
+        items.forEach(function (it, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'nav-num' + (it.chosen !== null ? ' is-answered' : '') + (i === pos ? ' is-current' : '');
+          b.setAttribute('data-i', String(i));
+          b.setAttribute('aria-label', 'Question ' + (i + 1));
+          b.textContent = String(i + 1);
+          navigator_.appendChild(b);
+        });
+      }
+
+      navigator_.addEventListener('click', function (event) {
+        var b = event.target.closest('.nav-num');
+        if (!b || submitted) return;
+        pos = Number(b.getAttribute('data-i'));
+        renderItem();
+      });
+
+      // During the exam, no answers are revealed. Corrections come after submission.
       function renderItem() {
         var item = items[pos];
-        testProgress.textContent = 'Question ' + (pos + 1) + ' of ' + items.length;
+        testProgress.textContent = 'Question ' + (pos + 1) + ' of ' + items.length + ' · ' + answeredCount() + ' answered';
         testBar.style.width = (pos / items.length * 100) + '%';
         testSubject.textContent = item.subject + ' · question ' + item.number + ' of ' + item.total;
         testQ.textContent = item.question;
@@ -889,13 +1130,16 @@
         });
 
         prevBtn.disabled = pos === 0;
-        nextBtn.textContent = pos === items.length - 1 ? 'Submit test' : 'Next question';
+        nextBtn.disabled = pos === items.length - 1;
+        renderNavigator();
       }
 
       testOptions.addEventListener('click', function (event) {
         var b = event.target.closest('.quiz-option');
-        if (!b) return;
+        if (!b || submitted) return;
         items[pos].chosen = Number(b.getAttribute('data-i'));
+        confirming = false;
+        submitNote.textContent = '';
         renderItem();
       });
 
@@ -910,15 +1154,32 @@
         if (pos < items.length - 1) {
           pos++;
           renderItem();
-        } else {
-          showResults();
         }
       });
 
-      function showResults() {
+      submitBtn.addEventListener('click', function () {
+        if (submitted) return;
+        var unanswered = items.length - answeredCount();
+        if (unanswered > 0 && !confirming) {
+          confirming = true;
+          submitNote.textContent = unanswered + ' question' + (unanswered === 1 ? '' : 's') +
+            ' unanswered. Tap Submit examination again to confirm.';
+          return;
+        }
+        clearInterval(timerId);
+        finishExam(false);
+      });
+
+      function finishExam(auto) {
+        if (submitted) return;
+        submitted = true;
+        clearInterval(timerId);
         testArea.hidden = true;
         resultEl.hidden = false;
+        showResults(auto);
+      }
 
+      function showResults(auto) {
         var name = candidateName();
         var subjectList = [];
         items.forEach(function (it) {
@@ -926,8 +1187,14 @@
         });
 
         greeting.textContent = 'Hi ' + name + ', here are your results';
+        timeNote.textContent = auto
+          ? 'The timer finished, so the examination was submitted automatically.'
+          : 'Examination submitted with ' + answeredCount() + ' of ' + items.length + ' questions answered.';
+
         subjectScores.innerHTML = '';
         corrections.innerHTML = '';
+        correctionsWrap.hidden = true;
+        toggleReview.textContent = 'Review answers';
 
         var grandCorrect = 0;
         var grandTotal = 0;
@@ -980,6 +1247,11 @@
         saveTestHistory(subjectList, grandCorrect, grandTotal);
       }
 
+      toggleReview.addEventListener('click', function () {
+        correctionsWrap.hidden = !correctionsWrap.hidden;
+        toggleReview.textContent = correctionsWrap.hidden ? 'Review answers' : 'Hide answers';
+      });
+
       function saveTestHistory(subjectList, score, total) {
         var list = [];
         try {
@@ -1015,10 +1287,89 @@
       newTestBtn.addEventListener('click', function () {
         items = [];
         pos = 0;
+        submitted = false;
         resultEl.hidden = true;
         setupEl.hidden = false;
         setTestStatus('');
         startBtn.disabled = subjects.length === 0;
+      });
+
+      // CALCULATOR: evaluates the expression itself, without using eval
+      function calcEvaluate(src) {
+        var s = src.replace(/\s+/g, '');
+        var tokens = s.match(/\d+(\.\d+)?|[()+\-*\/]/g);
+        if (!tokens || tokens.join('') !== s) throw new Error('bad input');
+
+        var i = 0;
+        function peek() { return tokens[i]; }
+        function next() { return tokens[i++]; }
+
+        function factor() {
+          var t = next();
+          if (t === undefined) throw new Error('unexpected end');
+          if (t === '-') return -factor();
+          if (t === '(') {
+            var v = expr();
+            if (next() !== ')') throw new Error('missing bracket');
+            return v;
+          }
+          if (/^\d/.test(t)) return parseFloat(t);
+          throw new Error('unexpected ' + t);
+        }
+
+        function term() {
+          var v = factor();
+          while (peek() === '*' || peek() === '/') {
+            var op = next();
+            var r = factor();
+            v = op === '*' ? v * r : v / r;
+          }
+          return v;
+        }
+
+        function expr() {
+          var v = term();
+          while (peek() === '+' || peek() === '-') {
+            var op2 = next();
+            var r2 = term();
+            v = op2 === '+' ? v + r2 : v - r2;
+          }
+          return v;
+        }
+
+        var result = expr();
+        if (i !== tokens.length) throw new Error('extra input');
+        if (!isFinite(result)) throw new Error('not a number');
+        return Math.round(result * 1e10) / 1e10;
+      }
+
+      calcToggle.addEventListener('click', function () {
+        calcEl.hidden = !calcEl.hidden;
+      });
+
+      document.querySelector('.calc-grid').addEventListener('click', function (event) {
+        var key = event.target.closest('.calc-key');
+        if (!key) return;
+        var v = key.getAttribute('data-v');
+        var current = calcDisplay.textContent;
+
+        if (v === 'C') {
+          calcDisplay.textContent = '0';
+        } else if (v === 'BK') {
+          calcDisplay.textContent = current.length > 1 ? current.slice(0, -1) : '0';
+        } else if (v === '=') {
+          try {
+            calcDisplay.textContent = String(calcEvaluate(current));
+          } catch (e) {
+            calcDisplay.textContent = 'Error';
+          }
+        } else {
+          if (current === '0' || current === 'Error') {
+            calcDisplay.textContent = v === '.' ? '0.' : v;
+          } else {
+            calcDisplay.textContent = current + v;
+          }
+        }
       });
 
       renderSuggestions();
@@ -1028,4 +1379,4 @@
 
   <script src="search.js"></script>
 </body>
-              </html>
+</html>
