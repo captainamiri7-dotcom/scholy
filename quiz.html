@@ -22,9 +22,59 @@
   <style>
     [hidden] { display: none !important; }
 
+    /* Pill choices (used for mode, difficulty and category) */
+    .qz-pills {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 0.4rem;
+      padding: 0.35rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .qz-pills.qz-wrap {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    }
+
+    .qz-pill { position: relative; }
+
+    .qz-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .qz-pill span {
+      display: block;
+      padding: 0.7rem 0.4rem;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .qz-pill input:checked + span {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .qz-pill input:focus-visible + span {
+      outline: 2px solid var(--highlight);
+      outline-offset: 2px;
+    }
+
     .quiz-search { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
 
-    .quiz-search input[type="text"] {
+    .quiz-search input[type="text"],
+    .qz-add-row input,
+    #candidate {
       font: inherit;
       box-sizing: border-box;
       width: 100%;
@@ -35,49 +85,11 @@
       color: var(--text);
     }
 
-    .quiz-search input[type="text"]:focus {
+    .quiz-search input[type="text"]:focus,
+    .qz-add-row input:focus,
+    #candidate:focus {
       outline: none;
       border-color: var(--highlight);
-    }
-
-    /* Difficulty: three pill buttons that match the theme */
-    .difficulty {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.4rem;
-      padding: 0.35rem;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface);
-    }
-
-    .diff-option { position: relative; }
-
-    .diff-option input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .diff-option span {
-      display: block;
-      padding: 0.7rem 0.4rem;
-      border-radius: 10px;
-      text-align: center;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .diff-option input:checked + span {
-      background: var(--accent);
-      color: var(--on-accent);
-    }
-
-    .diff-option input:focus-visible + span {
-      outline: 2px solid var(--highlight);
-      outline-offset: 2px;
     }
 
     .quiz-submit {
@@ -93,8 +105,79 @@
     }
 
     .quiz-submit:disabled { opacity: 0.5; cursor: default; }
-
     .quiz-submit:active { opacity: 0.85; }
+
+    .qz-label {
+      margin: 1.25rem 0 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .qz-note {
+      margin: 0.75rem 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .qz-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    .qz-chip {
+      padding: 0.5rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .qz-chip.is-removable { border-color: var(--highlight); }
+
+    .qz-add-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+    }
+
+    .qz-add-row button {
+      border: 0;
+      border-radius: 12px;
+      padding: 0 1.1rem;
+      background: var(--accent);
+      color: var(--on-accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .test-card { margin-top: 1.25rem; }
+
+    .qz-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .qz-nav-btn {
+      padding: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .qz-nav-btn.primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: transparent;
+    }
+
+    .qz-nav-btn:disabled { opacity: 0.5; cursor: default; }
 
     .quiz-progress { margin-top: 1.5rem; }
 
@@ -106,7 +189,8 @@
       overflow: hidden;
     }
 
-    #bar-fill {
+    #bar-fill,
+    #test-bar {
       height: 100%;
       width: 0;
       background: var(--highlight);
@@ -126,6 +210,11 @@
       cursor: pointer;
     }
 
+    .quiz-option.is-selected {
+      border: 2px solid var(--highlight);
+      background: rgba(184, 141, 130, 0.18);
+    }
+
     .quiz-option.is-correct { border-color: #2E7D5B; background: rgba(46, 125, 91, 0.12); }
     .quiz-option.is-wrong { border-color: #A33A3A; background: rgba(163, 58, 58, 0.12); }
     .quiz-option:disabled { cursor: default; }
@@ -133,13 +222,23 @@
 
     #feedback { min-height: 1.4em; }
 
+    .qz-score {
+      margin: 0.5rem 0 0;
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .quiz-review {
       margin-top: 1rem;
       padding: 0.9rem 1rem;
       border: 1px solid var(--border);
+      border-left-width: 4px;
       border-radius: 12px;
       background: var(--surface);
     }
+
+    .quiz-review.is-right { border-left-color: #2E7D5B; }
+    .quiz-review.is-wrong { border-left-color: #A33A3A; }
 
     .quiz-review p { margin: 0.3rem 0 0; color: var(--muted); }
 
@@ -166,47 +265,132 @@
     <h1>Quiz</h1>
     <p class="page-intro">Search any topic and test yourself.</p>
 
-    <form id="quiz-form" class="quiz-search">
-      <input id="topic" type="text" placeholder="Search any topic, e.g. photosynthesis" maxlength="80" autocomplete="off" data-suggest>
+    <div class="qz-pills" role="radiogroup" aria-label="Quiz mode">
+      <label class="qz-pill">
+        <input type="radio" name="mode" value="quick" checked>
+        <span>Quick quiz</span>
+      </label>
+      <label class="qz-pill">
+        <input type="radio" name="mode" value="test">
+        <span>Test mode</span>
+      </label>
+    </div>
 
-      <div class="difficulty" role="radiogroup" aria-label="Difficulty">
-        <label class="diff-option">
-          <input type="radio" name="difficulty" value="Easy" checked>
-          <span>Easy</span>
-        </label>
-        <label class="diff-option">
-          <input type="radio" name="difficulty" value="Intermediate">
-          <span>Intermediate</span>
-        </label>
-        <label class="diff-option">
-          <input type="radio" name="difficulty" value="Advanced">
-          <span>Advanced</span>
-        </label>
+    <!-- QUICK QUIZ -->
+    <div id="quick-mode">
+      <form id="quiz-form" class="quiz-search">
+        <input id="topic" type="text" placeholder="Search any topic, e.g. photosynthesis" maxlength="80" autocomplete="off" data-suggest>
+
+        <div class="qz-pills" role="radiogroup" aria-label="Difficulty">
+          <label class="qz-pill">
+            <input type="radio" name="difficulty" value="Easy" checked>
+            <span>Easy</span>
+          </label>
+          <label class="qz-pill">
+            <input type="radio" name="difficulty" value="Intermediate">
+            <span>Intermediate</span>
+          </label>
+          <label class="qz-pill">
+            <input type="radio" name="difficulty" value="Advanced">
+            <span>Advanced</span>
+          </label>
+        </div>
+
+        <button type="submit" id="go" class="quiz-submit">Create quiz</button>
+      </form>
+
+      <p id="status" class="settings-note" role="status"></p>
+
+      <section id="quiz-area" hidden>
+        <div class="quiz-progress">
+          <span id="progress-text"></span>
+          <div class="quiz-bar"><div id="bar-fill"></div></div>
+        </div>
+        <h2 id="q-text"></h2>
+        <div id="options" class="quiz-options"></div>
+        <p id="feedback" class="settings-note"></p>
+        <button id="next" class="hero-btn" type="button" hidden>Next question</button>
+      </section>
+
+      <section id="result-area" hidden>
+        <h2>Your result</h2>
+        <p id="score-text"></p>
+        <p id="feedback-text" class="settings-note"></p>
+        <div id="review"></div>
+        <button id="retry" class="hero-btn" type="button">Try another quiz</button>
+      </section>
+    </div>
+
+    <!-- TEST MODE -->
+    <div id="test-mode" hidden>
+      <div id="test-setup" class="test-card">
+        <label class="qz-label" for="candidate">Candidate name</label>
+        <input id="candidate" type="text" maxlength="40" placeholder="Your name" autocomplete="name">
+
+        <p class="qz-label">Category</p>
+        <div class="qz-pills qz-wrap" role="radiogroup" aria-label="Category">
+          <label class="qz-pill">
+            <input type="radio" name="category" value="Science" checked>
+            <span>Science</span>
+          </label>
+          <label class="qz-pill">
+            <input type="radio" name="category" value="Technology">
+            <span>Technology</span>
+          </label>
+          <label class="qz-pill">
+            <input type="radio" name="category" value="Commerce">
+            <span>Commerce</span>
+          </label>
+          <label class="qz-pill">
+            <input type="radio" name="category" value="Social Arts">
+            <span>Social Arts</span>
+          </label>
+          <label class="qz-pill">
+            <input type="radio" name="category" value="Others">
+            <span>Others</span>
+          </label>
+        </div>
+
+        <p class="qz-label">Suggested subjects</p>
+        <div id="suggest-chips" class="qz-chips"></div>
+
+        <p class="qz-label">Add any subject</p>
+        <div class="qz-add-row">
+          <input id="subject-input" type="text" placeholder="Type any subject" maxlength="60" autocomplete="off" data-suggest>
+          <button id="add-subject" type="button">Add</button>
+        </div>
+
+        <p class="qz-label">Your subjects</p>
+        <div id="selected-subjects" class="qz-chips"></div>
+        <p id="test-note" class="qz-note">Add at least one subject. Each subject gets 20 questions.</p>
+
+        <button id="start-test" class="quiz-submit" type="button" disabled style="margin-top: 1.25rem;">Start test</button>
+        <p id="test-status" class="settings-note" role="status"></p>
       </div>
 
-      <button type="submit" id="go" class="quiz-submit">Create quiz</button>
-    </form>
+      <section id="test-area" hidden>
+        <div class="quiz-progress">
+          <span id="test-progress"></span>
+          <div class="quiz-bar"><div id="test-bar"></div></div>
+        </div>
+        <p id="test-subject" class="qz-label"></p>
+        <h2 id="test-q"></h2>
+        <div id="test-options" class="quiz-options"></div>
+        <div class="qz-nav">
+          <button id="prev-q" class="qz-nav-btn" type="button">Previous</button>
+          <button id="next-q" class="qz-nav-btn primary" type="button">Next question</button>
+        </div>
+      </section>
 
-    <p id="status" class="settings-note" role="status"></p>
-
-    <section id="quiz-area" hidden>
-      <div class="quiz-progress">
-        <span id="progress-text"></span>
-        <div class="quiz-bar"><div id="bar-fill"></div></div>
-      </div>
-      <h2 id="q-text"></h2>
-      <div id="options" class="quiz-options"></div>
-      <p id="feedback" class="settings-note"></p>
-      <button id="next" class="hero-btn" type="button" hidden>Next question</button>
-    </section>
-
-    <section id="result-area" hidden>
-      <h2>Your result</h2>
-      <p id="score-text"></p>
-      <p id="feedback-text" class="settings-note"></p>
-      <div id="review"></div>
-      <button id="retry" class="hero-btn" type="button">Try another quiz</button>
-    </section>
+      <section id="test-result" hidden>
+        <h2 id="greeting"></h2>
+        <div id="subject-scores"></div>
+        <p id="overall" class="qz-score"></p>
+        <h2 class="settings-label">Corrections</h2>
+        <div id="corrections"></div>
+        <button id="new-test" class="hero-btn" type="button">Take another test</button>
+      </section>
+    </div>
 
     <section id="history-area" hidden>
       <h2 class="settings-label">Recent results</h2>
@@ -238,6 +422,7 @@
   </nav>
 
   <script>
+    // QUICK QUIZ
     (function () {
       // Your Vercel quiz server address (public, contains no keys)
       var WORKER_URL = 'https://scholy.vercel.app/api/quiz';
@@ -479,8 +664,368 @@
 
       renderHistory();
     })();
+
+    // MODE SWITCH
+    (function () {
+      var quickMode = document.getElementById('quick-mode');
+      var testMode = document.getElementById('test-mode');
+
+      document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          var isTest = radio.value === 'test';
+          quickMode.hidden = isTest;
+          testMode.hidden = !isTest;
+        });
+      });
+    })();
+
+    // TEST MODE
+    (function () {
+      // Same server as Quick quiz. Change PER_SUBJECT to change how many questions each subject gets.
+      var WORKER_URL = 'https://scholy.vercel.app/api/quiz';
+      var HISTORY_KEY = 'scholy-quiz-history';
+      var NAME_KEY = 'scholy-candidate-name';
+      var PER_SUBJECT = 20;
+      var TEST_LEVEL = 'Intermediate';
+
+      var SUGGESTIONS = {
+        'Science': ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Agricultural science', 'Health science'],
+        'Technology': ['Computer science', 'Electronics', 'Data processing', 'Engineering basics', 'Information technology'],
+        'Commerce': ['Accounting', 'Economics', 'Business studies', 'Marketing', 'Banking and finance'],
+        'Social Arts': ['English', 'Government', 'History', 'Geography', 'Literature', 'Religious studies'],
+        'Others': ['General knowledge', 'Current affairs', 'Logic', 'Psychology', 'Philosophy']
+      };
+
+      var subjects = [];
+      var items = [];
+      var pos = 0;
+      var category = 'Science';
+
+      var candidateInput = document.getElementById('candidate');
+      var suggestWrap = document.getElementById('suggest-chips');
+      var subjectInput = document.getElementById('subject-input');
+      var addBtn = document.getElementById('add-subject');
+      var selectedWrap = document.getElementById('selected-subjects');
+      var testNote = document.getElementById('test-note');
+      var startBtn = document.getElementById('start-test');
+      var testStatus = document.getElementById('test-status');
+      var setupEl = document.getElementById('test-setup');
+      var testArea = document.getElementById('test-area');
+      var testProgress = document.getElementById('test-progress');
+      var testBar = document.getElementById('test-bar');
+      var testSubject = document.getElementById('test-subject');
+      var testQ = document.getElementById('test-q');
+      var testOptions = document.getElementById('test-options');
+      var prevBtn = document.getElementById('prev-q');
+      var nextBtn = document.getElementById('next-q');
+      var resultEl = document.getElementById('test-result');
+      var greeting = document.getElementById('greeting');
+      var subjectScores = document.getElementById('subject-scores');
+      var overall = document.getElementById('overall');
+      var corrections = document.getElementById('corrections');
+      var newTestBtn = document.getElementById('new-test');
+      var historyArea = document.getElementById('history-area');
+      var historyList = document.getElementById('history');
+
+      try {
+        candidateInput.value = localStorage.getItem(NAME_KEY) || '';
+      } catch (e) {}
+
+      function candidateName() {
+        return candidateInput.value.trim() || 'Candidate';
+      }
+
+      function setTestStatus(message) {
+        testStatus.textContent = message || '';
+      }
+
+      function renderSuggestions() {
+        suggestWrap.innerHTML = '';
+        SUGGESTIONS[category].forEach(function (name) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'qz-chip';
+          b.textContent = name;
+          b.addEventListener('click', function () { addSubject(name); });
+          suggestWrap.appendChild(b);
+        });
+      }
+
+      function addSubject(name) {
+        name = String(name || '').trim();
+        if (name.length < 2) {
+          setTestStatus('Please enter a subject of at least 2 characters.');
+          return;
+        }
+        var exists = subjects.some(function (s) { return s.toLowerCase() === name.toLowerCase(); });
+        if (exists) {
+          setTestStatus(name + ' is already in your list.');
+          return;
+        }
+        subjects.push(name);
+        setTestStatus('');
+        renderSelected();
+      }
+
+      function renderSelected() {
+        selectedWrap.innerHTML = '';
+        subjects.forEach(function (name, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'qz-chip is-removable';
+          b.setAttribute('data-i', String(i));
+          b.textContent = name + '  ×';
+          selectedWrap.appendChild(b);
+        });
+
+        startBtn.disabled = subjects.length === 0;
+        if (subjects.length === 0) {
+          testNote.textContent = 'Add at least one subject. Each subject gets ' + PER_SUBJECT + ' questions.';
+        } else {
+          testNote.textContent = subjects.length + (subjects.length === 1 ? ' subject' : ' subjects') +
+            ' selected. Each gets ' + PER_SUBJECT + ' questions. Tap a subject to remove it.';
+        }
+      }
+
+      selectedWrap.addEventListener('click', function (event) {
+        var b = event.target.closest('.qz-chip');
+        if (!b) return;
+        subjects.splice(Number(b.getAttribute('data-i')), 1);
+        renderSelected();
+      });
+
+      document.querySelectorAll('input[name="category"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          category = radio.value;
+          renderSuggestions();
+        });
+      });
+
+      addBtn.addEventListener('click', function () {
+        addSubject(subjectInput.value);
+        subjectInput.value = '';
+      });
+
+      // Asks the server for questions, one subject at a time, so the free limits are kept
+      function fetchQuestions(subject) {
+        return fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: subject, difficulty: TEST_LEVEL, count: PER_SUBJECT })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok) {
+              throw new Error('Could not prepare questions for ' + subject + '. ' + (data.error || 'Please try again.'));
+            }
+            if (!data.questions || !data.questions.length) {
+              throw new Error('No questions were returned for ' + subject + '.');
+            }
+            return data.questions.slice(0, PER_SUBJECT);
+          });
+        });
+      }
+
+      function prepareAll(list, index, collected) {
+        if (index >= list.length) return Promise.resolve(collected);
+        var subject = list[index];
+        setTestStatus('Preparing questions: ' + subject + ' (' + (index + 1) + ' of ' + list.length + ')...');
+        return fetchQuestions(subject).then(function (questions) {
+          collected.push({ subject: subject, questions: questions });
+          return prepareAll(list, index + 1, collected);
+        });
+      }
+
+      startBtn.addEventListener('click', function () {
+        try {
+          localStorage.setItem(NAME_KEY, candidateInput.value.trim());
+        } catch (e) {}
+
+        startBtn.disabled = true;
+        prepareAll(subjects.slice(), 0, []).then(function (groups) {
+          items = [];
+          groups.forEach(function (group) {
+            group.questions.forEach(function (q, n) {
+              items.push({
+                subject: group.subject,
+                number: n + 1,
+                total: group.questions.length,
+                question: q.question,
+                options: q.options,
+                answer: q.answer,
+                explanation: q.explanation,
+                chosen: null
+              });
+            });
+          });
+
+          pos = 0;
+          setTestStatus('');
+          setupEl.hidden = true;
+          resultEl.hidden = true;
+          testArea.hidden = false;
+          renderItem();
+        }).catch(function (err) {
+          setTestStatus(err.message || 'Something went wrong. Please try again.');
+          startBtn.disabled = subjects.length === 0;
+        });
+      });
+
+      // During the test, no answers are revealed. Corrections come at the end.
+      function renderItem() {
+        var item = items[pos];
+        testProgress.textContent = 'Question ' + (pos + 1) + ' of ' + items.length;
+        testBar.style.width = (pos / items.length * 100) + '%';
+        testSubject.textContent = item.subject + ' · question ' + item.number + ' of ' + item.total;
+        testQ.textContent = item.question;
+
+        testOptions.innerHTML = '';
+        item.options.forEach(function (text, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'quiz-option' + (item.chosen === i ? ' is-selected' : '');
+          b.setAttribute('data-i', String(i));
+          b.textContent = text;
+          testOptions.appendChild(b);
+        });
+
+        prevBtn.disabled = pos === 0;
+        nextBtn.textContent = pos === items.length - 1 ? 'Submit test' : 'Next question';
+      }
+
+      testOptions.addEventListener('click', function (event) {
+        var b = event.target.closest('.quiz-option');
+        if (!b) return;
+        items[pos].chosen = Number(b.getAttribute('data-i'));
+        renderItem();
+      });
+
+      prevBtn.addEventListener('click', function () {
+        if (pos > 0) {
+          pos--;
+          renderItem();
+        }
+      });
+
+      nextBtn.addEventListener('click', function () {
+        if (pos < items.length - 1) {
+          pos++;
+          renderItem();
+        } else {
+          showResults();
+        }
+      });
+
+      function showResults() {
+        testArea.hidden = true;
+        resultEl.hidden = false;
+
+        var name = candidateName();
+        var subjectList = [];
+        items.forEach(function (it) {
+          if (subjectList.indexOf(it.subject) === -1) subjectList.push(it.subject);
+        });
+
+        greeting.textContent = 'Hi ' + name + ', here are your results';
+        subjectScores.innerHTML = '';
+        corrections.innerHTML = '';
+
+        var grandCorrect = 0;
+        var grandTotal = 0;
+
+        subjectList.forEach(function (subject) {
+          var mine = items.filter(function (it) { return it.subject === subject; });
+          var correctCount = mine.filter(function (it) { return it.chosen === it.answer; }).length;
+          grandCorrect += correctCount;
+          grandTotal += mine.length;
+
+          var score = document.createElement('p');
+          score.className = 'qz-score';
+          score.textContent = 'Hi ' + name + ', your total score for ' + subject + ' is ' +
+            correctCount + ' out of ' + mine.length + '.';
+          subjectScores.appendChild(score);
+
+          var heading = document.createElement('h3');
+          heading.textContent = subject;
+          corrections.appendChild(heading);
+
+          mine.forEach(function (it) {
+            var right = it.chosen === it.answer;
+            var box = document.createElement('div');
+            box.className = 'quiz-review ' + (right ? 'is-right' : 'is-wrong');
+
+            var title = document.createElement('strong');
+            title.textContent = it.number + '. ' + it.question;
+
+            var yours = document.createElement('p');
+            yours.textContent = 'Your answer: ' + (it.chosen === null ? 'No answer' : it.options[it.chosen]);
+
+            var correctLine = document.createElement('p');
+            correctLine.textContent = 'Correct answer: ' + it.options[it.answer];
+
+            var explain = document.createElement('p');
+            explain.textContent = it.explanation;
+
+            box.appendChild(title);
+            box.appendChild(yours);
+            box.appendChild(correctLine);
+            box.appendChild(explain);
+            corrections.appendChild(box);
+          });
+        });
+
+        var percent = grandTotal ? Math.round(grandCorrect / grandTotal * 100) : 0;
+        overall.textContent = 'Hi ' + name + ', your total score across all subjects is ' +
+          grandCorrect + ' out of ' + grandTotal + ' (' + percent + '%).';
+
+        saveTestHistory(subjectList, grandCorrect, grandTotal);
+      }
+
+      function saveTestHistory(subjectList, score, total) {
+        var list = [];
+        try {
+          var raw = localStorage.getItem(HISTORY_KEY);
+          list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) list = [];
+        } catch (e) {
+          list = [];
+        }
+
+        list.unshift({
+          topic: 'Test: ' + subjectList.join(', '),
+          difficulty: 'Test',
+          score: score,
+          total: total,
+          date: new Date().toLocaleDateString()
+        });
+
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+        } catch (e) {}
+
+        historyList.innerHTML = '';
+        historyArea.hidden = false;
+        list.forEach(function (item) {
+          var li = document.createElement('li');
+          li.textContent = item.topic + ' (' + item.difficulty + '): ' +
+            item.score + '/' + item.total + ' on ' + item.date;
+          historyList.appendChild(li);
+        });
+      }
+
+      newTestBtn.addEventListener('click', function () {
+        items = [];
+        pos = 0;
+        resultEl.hidden = true;
+        setupEl.hidden = false;
+        setTestStatus('');
+        startBtn.disabled = subjects.length === 0;
+      });
+
+      renderSuggestions();
+      renderSelected();
+    })();
   </script>
 
   <script src="search.js"></script>
 </body>
-</html>
+              </html>
