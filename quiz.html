@@ -109,8 +109,7 @@
       color: var(--muted);
     }
 
-    input[type="text"],
-    .qz-field {
+    input[type="text"] {
       font: inherit;
       box-sizing: border-box;
       width: 100%;
@@ -125,6 +124,8 @@
       outline: none;
       border-color: var(--highlight);
     }
+
+    input[type="text"]:disabled { opacity: 0.5; }
 
     .primary-btn {
       width: 100%;
@@ -166,6 +167,7 @@
       cursor: pointer;
     }
 
+    /* Subject capsules */
     .qz-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
     .qz-chip {
@@ -179,7 +181,19 @@
       cursor: pointer;
     }
 
-    .qz-chip.is-removable { border-color: var(--highlight); }
+    .qz-chip:disabled { opacity: 0.5; cursor: default; }
+
+    /* Chosen subjects: filled capsules */
+    .qz-chip.is-removable,
+    .qz-chip.is-picked {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .qz-chip.is-loading { color: var(--muted); border-style: dashed; cursor: default; }
+    .qz-chip.is-failed { border-color: #A33A3A; color: #A33A3A; background: var(--surface); }
 
     .qz-add-row {
       display: grid;
@@ -197,6 +211,8 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    .qz-add-row button:disabled { opacity: 0.5; cursor: default; }
 
     /* Progress */
     .quiz-progress-head {
@@ -999,7 +1015,7 @@
   </script>
 
   <script>
-    // TEST MODE: one timer, navigator, calculator, submit and review
+    // TEST MODE: subjects load one at a time, then the test starts with all of them ready
     (function () {
       // Same server as Quick quiz
       var WORKER_URL = 'https://scholy.vercel.app/api/quiz';
@@ -1016,7 +1032,9 @@
         'Others': ['General knowledge', 'Current affairs', 'Logic', 'Psychology', 'Philosophy']
       };
 
+      // Each subject: { id, name, status: 'loading' | 'ready' | 'failed', questions, error }
       var subjects = [];
+      var nextId = 1;
       var items = [];
       var pos = 0;
       var category = 'Science';
@@ -1073,6 +1091,54 @@
         testStatus.textContent = message || '';
       }
 
+      function anyLoading() {
+        return subjects.some(function (s) { return s.status === 'loading'; });
+      }
+
+      function allReady() {
+        return subjects.length > 0 && subjects.every(function (s) { return s.status === 'ready'; });
+      }
+
+      function findSubject(id) {
+        for (var i = 0; i < subjects.length; i++) {
+          if (subjects[i].id === id) return subjects[i];
+        }
+        return null;
+      }
+
+      // Fills the suggestion capsules that are already in your list
+      function markPicked() {
+        suggestWrap.querySelectorAll('.qz-chip').forEach(function (b) {
+          var on = subjects.some(function (s) {
+            return s.name.toLowerCase() === b.textContent.trim().toLowerCase();
+          });
+          b.classList.toggle('is-picked', on);
+        });
+      }
+
+      // Locks adding while a subject is still loading, and sets the note and the Start button
+      function updateLocks() {
+        var busy = anyLoading();
+
+        subjectInput.disabled = busy;
+        addBtn.disabled = busy;
+        suggestWrap.querySelectorAll('button').forEach(function (b) { b.disabled = busy; });
+
+        startBtn.disabled = busy || !allReady();
+
+        if (subjects.length === 0) {
+          testNote.textContent = 'Add at least one subject. Each subject gets ' + PER_SUBJECT + ' questions.';
+        } else if (busy) {
+          var loadingName = subjects.filter(function (s) { return s.status === 'loading'; })[0].name;
+          testNote.textContent = 'Loading ' + loadingName + '. Wait for it to finish before adding another subject.';
+        } else if (!allReady()) {
+          testNote.textContent = 'One subject failed to load. Tap it to try again, or remove it.';
+        } else {
+          testNote.textContent = subjects.length + (subjects.length === 1 ? ' subject' : ' subjects') +
+            ' ready. Each has ' + PER_SUBJECT + ' questions on one timer.';
+        }
+      }
+
       function renderSuggestions() {
         suggestWrap.innerHTML = '';
         SUGGESTIONS[category].forEach(function (name) {
@@ -1083,48 +1149,115 @@
           b.addEventListener('click', function () { addSubject(name); });
           suggestWrap.appendChild(b);
         });
-      }
-
-      function addSubject(name) {
-        name = String(name || '').trim();
-        if (name.length < 2) {
-          setTestStatus('Please enter a subject of at least 2 characters.');
-          return;
-        }
-        var exists = subjects.some(function (s) { return s.toLowerCase() === name.toLowerCase(); });
-        if (exists) {
-          setTestStatus(name + ' is already in your list.');
-          return;
-        }
-        subjects.push(name);
-        setTestStatus('');
-        renderSelected();
+        markPicked();
+        updateLocks();
       }
 
       function renderSelected() {
         selectedWrap.innerHTML = '';
-        subjects.forEach(function (name, i) {
+        subjects.forEach(function (s) {
           var b = document.createElement('button');
           b.type = 'button';
-          b.className = 'qz-chip is-removable';
-          b.setAttribute('data-i', String(i));
-          b.textContent = name + '  ×';
+          b.setAttribute('data-id', String(s.id));
+
+          if (s.status === 'loading') {
+            b.className = 'qz-chip is-loading';
+            b.textContent = s.name + ' · loading...';
+          } else if (s.status === 'failed') {
+            b.className = 'qz-chip is-failed';
+            b.textContent = s.name + ' · failed, tap to retry  ×';
+          } else {
+            b.className = 'qz-chip is-removable';
+            b.textContent = s.name + ' · ' + s.questions.length + ' ready  ×';
+          }
           selectedWrap.appendChild(b);
         });
+        markPicked();
+        updateLocks();
+      }
 
-        startBtn.disabled = subjects.length === 0;
-        if (subjects.length === 0) {
-          testNote.textContent = 'Add at least one subject. Each subject gets ' + PER_SUBJECT + ' questions.';
-        } else {
-          testNote.textContent = subjects.length + (subjects.length === 1 ? ' subject' : ' subjects') +
-            ' selected. Each gets ' + PER_SUBJECT + ' questions on one timer. Tap a subject to remove it.';
+      function fetchQuestions(subject) {
+        return fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: subject, difficulty: TEST_LEVEL, count: PER_SUBJECT })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok) {
+              throw new Error(data.error || 'Please try again.');
+            }
+            if (!data.questions || !data.questions.length) {
+              throw new Error('No questions were returned.');
+            }
+            return data.questions.slice(0, PER_SUBJECT);
+          });
+        });
+      }
+
+      // Loads one subject. Nothing else starts until this one has finished.
+      function loadSubject(s) {
+        s.status = 'loading';
+        s.error = '';
+        setTestStatus('');
+        renderSelected();
+
+        fetchQuestions(s.name).then(function (questions) {
+          if (!findSubject(s.id)) return; // removed while loading
+          s.questions = questions;
+          s.status = 'ready';
+        }).catch(function (err) {
+          if (!findSubject(s.id)) return;
+          s.status = 'failed';
+          s.error = err.message || 'Could not load questions.';
+          setTestStatus(s.name + ': ' + s.error);
+        }).then(function () {
+          renderSelected();
+        });
+      }
+
+      function addSubject(name) {
+        name = String(name || '').trim();
+
+        if (anyLoading()) {
+          setTestStatus('Wait for the current subject to finish loading first.');
+          return;
         }
+        if (name.length < 2) {
+          setTestStatus('Please enter a subject of at least 2 characters.');
+          return;
+        }
+        var exists = subjects.some(function (s) { return s.name.toLowerCase() === name.toLowerCase(); });
+        if (exists) {
+          setTestStatus(name + ' is already in your list.');
+          return;
+        }
+
+        var s = { id: nextId++, name: name, status: 'loading', questions: [], error: '' };
+        subjects.push(s);
+        loadSubject(s);
       }
 
       selectedWrap.addEventListener('click', function (event) {
         var b = event.target.closest('.qz-chip');
         if (!b) return;
-        subjects.splice(Number(b.getAttribute('data-i')), 1);
+        var s = findSubject(Number(b.getAttribute('data-id')));
+        if (!s) return;
+
+        if (s.status === 'loading') {
+          setTestStatus('Wait for ' + s.name + ' to finish loading.');
+          return;
+        }
+        if (s.status === 'failed') {
+          if (anyLoading()) {
+            setTestStatus('Wait for the current subject to finish loading first.');
+            return;
+          }
+          loadSubject(s);
+          return;
+        }
+
+        subjects = subjects.filter(function (x) { return x.id !== s.id; });
+        setTestStatus('');
         renderSelected();
       });
 
@@ -1140,47 +1273,24 @@
         subjectInput.value = '';
       });
 
-      // One subject at a time, so the free limits are kept
-      function fetchQuestions(subject) {
-        return fetch(WORKER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic: subject, difficulty: TEST_LEVEL, count: PER_SUBJECT })
-        }).then(function (res) {
-          return res.json().catch(function () { return {}; }).then(function (data) {
-            if (!res.ok) {
-              throw new Error('Could not prepare questions for ' + subject + '. ' + (data.error || 'Please try again.'));
-            }
-            if (!data.questions || !data.questions.length) {
-              throw new Error('No questions were returned for ' + subject + '.');
-            }
-            return data.questions.slice(0, PER_SUBJECT);
-          });
-        });
-      }
-
-      function prepareAll(list, index, collected) {
-        if (index >= list.length) return Promise.resolve(collected);
-        var subject = list[index];
-        setTestStatus('Preparing questions: ' + subject + ' (' + (index + 1) + ' of ' + list.length + ')...');
-        return fetchQuestions(subject).then(function (questions) {
-          collected.push({ subject: subject, questions: questions });
-          return prepareAll(list, index + 1, collected);
-        });
-      }
+      subjectInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          addBtn.click();
+        }
+      });
 
       startBtn.addEventListener('click', function () {
+        if (!allReady()) return;
+
         try {
           localStorage.setItem(NAME_KEY, candidateInput.value.trim());
         } catch (e) {}
 
-        startBtn.disabled = true;
-        prepareAll(subjects.slice(), 0, []).then(function (groups) {
-          startExam(groups);
-        }).catch(function (err) {
-          setTestStatus(err.message || 'Something went wrong. Please try again.');
-          startBtn.disabled = subjects.length === 0;
+        var groups = subjects.map(function (s) {
+          return { subject: s.name, questions: s.questions };
         });
+        startExam(groups);
       });
 
       function startExam(groups) {
@@ -1206,7 +1316,6 @@
         timeLeft = items.length * SECONDS_PER_QUESTION;
 
         setTestStatus('');
-        startBtn.disabled = false;
         testStart.hidden = true;
         testPlay.hidden = false;
         testArea.hidden = false;
@@ -1413,7 +1522,9 @@
         toggleReview.textContent = correctionsWrap.hidden ? 'Review answers' : 'Hide answers';
       });
 
+      // A new test starts with an empty list, so each test uses fresh questions
       newTestBtn.addEventListener('click', function () {
+        subjects = [];
         items = [];
         pos = 0;
         submitted = false;
@@ -1421,7 +1532,7 @@
         testPlay.hidden = true;
         testStart.hidden = false;
         setTestStatus('');
-        startBtn.disabled = subjects.length === 0;
+        renderSelected();
         scholyResults.updateVisibility();
       });
 
@@ -1508,4 +1619,4 @@
 
   <script src="search.js"></script>
 </body>
-  </html>
+</html>
