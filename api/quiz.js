@@ -1,5 +1,6 @@
 const ALLOWED_ORIGIN = 'https://captainamiri7-dotcom.github.io';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MAX_COUNT = 10;
 
 // Finds every key named GROQ_API_KEY, GROQ_API_KEY_2, GROQ_API_KEY_3, and so on
 function getKeys() {
@@ -47,6 +48,26 @@ async function callGroq(payload) {
   return last;
 }
 
+// Removes code fences the AI sometimes adds around JSON
+function cleanJson(text) {
+  return String(text || '').replace(/```json|```/gi, '').trim();
+}
+
+// Keeps only questions that have the exact shape the app needs
+function validQuestions(list) {
+  return list.filter((q) =>
+    q &&
+    typeof q.question === 'string' &&
+    Array.isArray(q.options) &&
+    q.options.length === 4 &&
+    q.options.every((o) => typeof o === 'string') &&
+    Number.isInteger(q.answer) &&
+    q.answer >= 0 &&
+    q.answer <= 3 &&
+    typeof q.explanation === 'string'
+  );
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -82,18 +103,18 @@ module.exports = async function handler(req, res) {
   const difficulty = ['Easy', 'Intermediate', 'Advanced'].includes(body.difficulty)
     ? body.difficulty
     : 'Easy';
-  const count = Math.min(Math.max(parseInt(body.count, 10) || 5, 1), 10);
+  const count = Math.min(Math.max(parseInt(body.count, 10) || 5, 1), MAX_COUNT);
 
   if (topic.length < 2) {
     return res.status(400).json({ error: 'Please enter a topic' });
   }
 
   const prompt =
-    `Create ${count} multiple-choice quiz questions about "${topic}" at ${difficulty} level. ` +
+    `Create exactly ${count} multiple-choice quiz questions about "${topic}" at ${difficulty} level. ` +
     'Return only JSON in this shape: ' +
     '{"questions":[{"question":"...","options":["A","B","C","D"],"answer":0,"explanation":"..."}]}. ' +
     'Each question must have exactly 4 options. "answer" is the index (0 to 3) of the correct option. ' +
-    'The explanation is one or two sentences.';
+    'The explanation is one or two sentences. Make sure the answer index matches the correct option.';
 
   const result = await callGroq({
     model: model,
@@ -116,28 +137,24 @@ module.exports = async function handler(req, res) {
   let parsed;
   try {
     const data = JSON.parse(result.text);
-    parsed = JSON.parse(data.choices[0].message.content);
+    parsed = JSON.parse(cleanJson(data.choices[0].message.content));
   } catch (e) {
     return res.status(502).json({ error: 'AI returned an unreadable answer' });
   }
 
   const questions = Array.isArray(parsed.questions) ? parsed.questions : [];
-  const valid = questions.filter((q) =>
-    typeof q.question === 'string' &&
-    Array.isArray(q.options) &&
-    q.options.length === 4 &&
-    q.options.every((o) => typeof o === 'string') &&
-    Number.isInteger(q.answer) &&
-    q.answer >= 0 &&
-    q.answer <= 3 &&
-    typeof q.explanation === 'string'
-  );
+  const valid = validQuestions(questions).slice(0, count);
 
   if (valid.length === 0) {
     return res.status(502).json({ error: 'No valid questions were produced' });
   }
 
-  return res.status(200).json({ topic, difficulty, source: 'ai', questions: valid });
+  return res.status(200).json({
+    topic,
+    difficulty,
+    source: 'ai',
+    questions: valid
+  });
 };
 
 // Sends one tiny request through the key list and reports the result
@@ -154,4 +171,4 @@ async function testGroq(model, res) {
     keyUsed: result.keyUsed || null,
     detail: result.text.slice(0, 300)
   });
-      }
+};
