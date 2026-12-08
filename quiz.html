@@ -22,12 +22,12 @@
   <style>
     [hidden] { display: none !important; }
 
-    /* Question text: Inter with lining numerals, so 0 looks like 0, not o */
+    /* Question and option text: Inter with lining numerals, so 0 looks like 0 */
     #q-text,
     #test-q {
       font-family: var(--font-body);
       font-weight: 600;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       line-height: 1.5;
       font-variant-numeric: lining-nums;
     }
@@ -38,7 +38,6 @@
       font-variant-numeric: lining-nums;
     }
 
-    /* Powers, such as x^2, sit above the line */
     sup {
       font-size: 0.72em;
       vertical-align: super;
@@ -52,6 +51,7 @@
       grid-auto-columns: 1fr;
       gap: 0.4rem;
       padding: 0.35rem;
+      margin-top: 1.25rem;
       border: 1px solid var(--border);
       border-radius: 14px;
       background: var(--surface);
@@ -61,6 +61,7 @@
       grid-auto-flow: row;
       grid-auto-columns: auto;
       grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+      margin-top: 0;
     }
 
     .qz-pill { position: relative; }
@@ -93,11 +94,23 @@
       outline-offset: 2px;
     }
 
-    .quiz-search { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+    .panel { margin-top: 1.25rem; }
 
-    .quiz-search input[type="text"],
-    .qz-add-row input,
-    #candidate {
+    .qz-label {
+      display: block;
+      margin: 1.25rem 0 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .qz-note {
+      margin: 0.75rem 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    .qz-field {
       font: inherit;
       box-sizing: border-box;
       width: 100%;
@@ -108,15 +121,14 @@
       color: var(--text);
     }
 
-    .quiz-search input[type="text"]:focus,
-    .qz-add-row input:focus,
-    #candidate:focus {
+    input[type="text"]:focus {
       outline: none;
       border-color: var(--highlight);
     }
 
-    .quiz-submit {
+    .primary-btn {
       width: 100%;
+      margin-top: 0.75rem;
       padding: 0.95rem;
       border: 0;
       border-radius: 12px;
@@ -127,19 +139,31 @@
       cursor: pointer;
     }
 
-    .quiz-submit:disabled { opacity: 0.5; cursor: default; }
-    .quiz-submit:active { opacity: 0.85; }
+    .primary-btn:disabled { opacity: 0.5; cursor: default; }
+    .primary-btn:active { opacity: 0.85; }
 
-    .qz-label {
-      margin: 1.25rem 0 0.5rem;
-      font-weight: 600;
+    .secondary-btn {
+      padding: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
       color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    .qz-note {
-      margin: 0.75rem 0 0;
-      font-size: 0.9rem;
+    .secondary-btn:disabled { opacity: 0.5; cursor: default; }
+
+    .back-link {
+      margin-top: 1rem;
+      padding: 0;
+      border: 0;
+      background: none;
       color: var(--muted);
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
 
     .qz-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -174,15 +198,64 @@
       cursor: pointer;
     }
 
-    .test-card { margin-top: 1.25rem; }
+    /* Progress */
+    .quiz-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
 
-    /* Exam screen */
+    .quiz-bar {
+      height: 4px;
+      margin-top: 0.5rem;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    #bar-fill,
+    #test-bar {
+      height: 100%;
+      width: 0;
+      background: var(--highlight);
+      transition: width 0.4s ease;
+    }
+
+    .quiz-options { display: grid; gap: 0.6rem; margin-top: 1rem; }
+
+    .quiz-option {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .quiz-option.is-selected {
+      border: 2px solid var(--highlight);
+      background: rgba(184, 141, 130, 0.18);
+    }
+
+    .quiz-option.is-correct { border-color: #2E7D5B; background: rgba(46, 125, 91, 0.12); }
+    .quiz-option.is-wrong { border-color: #A33A3A; background: rgba(163, 58, 58, 0.12); }
+    .quiz-option:disabled { cursor: default; }
+    .quiz-option:focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
+
+    #feedback { min-height: 1.4em; }
+
+    /* Exam header */
     .cbt-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      margin-top: 1rem;
       padding: 0.8rem 1rem;
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -234,10 +307,7 @@
       color: #FFFFFF;
     }
 
-    .nav-num.is-current {
-      outline: 2px solid var(--highlight);
-      outline-offset: 2px;
-    }
+    .nav-num.is-current { outline: 2px solid var(--highlight); outline-offset: 2px; }
 
     .qz-nav {
       display: grid;
@@ -245,25 +315,6 @@
       gap: 0.5rem;
       margin-top: 1.25rem;
     }
-
-    .qz-nav-btn {
-      padding: 0.9rem;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .qz-nav-btn.primary {
-      background: var(--accent);
-      color: var(--on-accent);
-      border-color: transparent;
-    }
-
-    .qz-nav-btn:disabled { opacity: 0.5; cursor: default; }
 
     .cbt-actions {
       display: grid;
@@ -287,7 +338,6 @@
       border-radius: 10px;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-body);
       font-size: 1.1rem;
       text-align: right;
       word-break: break-all;
@@ -314,50 +364,7 @@
     .calc-key.is-op { color: var(--accent); }
     .calc-key.is-eq { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 
-    /* Quick quiz and results */
-    .quiz-progress { margin-top: 1.5rem; }
-
-    .quiz-bar {
-      height: 4px;
-      margin-top: 0.5rem;
-      border-radius: 2px;
-      background: var(--border);
-      overflow: hidden;
-    }
-
-    #bar-fill,
-    #test-bar {
-      height: 100%;
-      width: 0;
-      background: var(--highlight);
-      transition: width 0.4s ease;
-    }
-
-    .quiz-options { display: grid; gap: 0.6rem; margin-top: 1rem; }
-
-    .quiz-option {
-      text-align: left;
-      padding: 0.9rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .quiz-option.is-selected {
-      border: 2px solid var(--highlight);
-      background: rgba(184, 141, 130, 0.18);
-    }
-
-    .quiz-option.is-correct { border-color: #2E7D5B; background: rgba(46, 125, 91, 0.12); }
-    .quiz-option.is-wrong { border-color: #A33A3A; background: rgba(163, 58, 58, 0.12); }
-    .quiz-option:disabled { cursor: default; }
-    .quiz-option:focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
-
-    #feedback { min-height: 1.4em; }
-
+    /* Results */
     .qz-score {
       margin: 0.5rem 0 0;
       font-weight: 600;
@@ -375,16 +382,53 @@
 
     .quiz-review.is-right { border-left-color: #2E7D5B; }
     .quiz-review.is-wrong { border-left-color: #A33A3A; }
-
     .quiz-review p { margin: 0.3rem 0 0; color: var(--muted); }
 
-    .quiz-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+    /* Recent results: collapsed by default, out of the way */
+    .history {
+      margin-top: 2rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
 
-    .quiz-history li {
+    .history summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+    }
+
+    .history summary::-webkit-details-marker { display: none; }
+
+    .history-list {
+      list-style: none;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .history-list li {
       padding: 0.7rem 0.9rem;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--surface);
+    }
+
+    .history-title { font-weight: 600; color: var(--text); font-size: 0.92rem; }
+    .history-meta { margin-top: 0.2rem; font-size: 0.85rem; color: var(--muted); }
+    .history-empty { color: var(--muted); font-size: 0.9rem; }
+
+    .history-clear {
+      margin-top: 0.75rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -401,7 +445,7 @@
     <h1>Quiz</h1>
     <p class="page-intro">Search any topic and test yourself.</p>
 
-    <div class="qz-pills" role="radiogroup" aria-label="Quiz mode">
+    <div id="mode-pills" class="qz-pills" role="radiogroup" aria-label="Quiz mode">
       <label class="qz-pill">
         <input type="radio" name="mode" value="quick" checked>
         <span>Quick quiz</span>
@@ -412,12 +456,14 @@
       </label>
     </div>
 
-    <!-- QUICK QUIZ -->
-    <div id="quick-mode">
-      <form id="quiz-form" class="quiz-search">
-        <input id="topic" type="text" placeholder="Search any topic, e.g. photosynthesis" maxlength="80" autocomplete="off" data-suggest>
+    <!-- QUICK QUIZ: setup -->
+    <section id="quick-start" class="panel">
+      <form id="quiz-form">
+        <label class="qz-label" for="topic">Topic</label>
+        <input id="topic" type="text" placeholder="e.g. photosynthesis" maxlength="80" autocomplete="off" data-suggest>
 
-        <div class="qz-pills" role="radiogroup" aria-label="Difficulty">
+        <p class="qz-label">Difficulty</p>
+        <div class="qz-pills qz-wrap" role="radiogroup" aria-label="Difficulty">
           <label class="qz-pill">
             <input type="radio" name="difficulty" value="Easy" checked>
             <span>Easy</span>
@@ -432,91 +478,96 @@
           </label>
         </div>
 
-        <button type="submit" id="go" class="quiz-submit">Create quiz</button>
+        <button type="submit" id="go" class="primary-btn">Create quiz</button>
       </form>
+      <p id="status" class="qz-note" role="status"></p>
+    </section>
 
-      <p id="status" class="settings-note" role="status"></p>
+    <!-- QUICK QUIZ: playing -->
+    <section id="quick-play" hidden>
+      <button id="quick-back" class="back-link" type="button">← Back to topic</button>
 
-      <section id="quiz-area" hidden>
-        <div class="quiz-progress">
+      <div id="quiz-area" hidden>
+        <div class="quiz-progress-head">
           <span id="progress-text"></span>
-          <div class="quiz-bar"><div id="bar-fill"></div></div>
         </div>
+        <div class="quiz-bar"><div id="bar-fill"></div></div>
         <h2 id="q-text"></h2>
         <div id="options" class="quiz-options"></div>
-        <p id="feedback" class="settings-note"></p>
-        <button id="next" class="hero-btn" type="button" hidden>Next question</button>
-      </section>
-
-      <section id="result-area" hidden>
-        <h2>Your result</h2>
-        <p id="score-text"></p>
-        <p id="feedback-text" class="settings-note"></p>
-        <div id="review"></div>
-        <button id="retry" class="hero-btn" type="button">Try another quiz</button>
-      </section>
-    </div>
-
-    <!-- TEST MODE -->
-    <div id="test-mode" hidden>
-      <div id="test-setup" class="test-card">
-        <label class="qz-label" for="candidate">Candidate name</label>
-        <input id="candidate" type="text" maxlength="40" placeholder="Your name" autocomplete="name">
-
-        <p class="qz-label">Category</p>
-        <div class="qz-pills qz-wrap" role="radiogroup" aria-label="Category">
-          <label class="qz-pill">
-            <input type="radio" name="category" value="Science" checked>
-            <span>Science</span>
-          </label>
-          <label class="qz-pill">
-            <input type="radio" name="category" value="Technology">
-            <span>Technology</span>
-          </label>
-          <label class="qz-pill">
-            <input type="radio" name="category" value="Commerce">
-            <span>Commerce</span>
-          </label>
-          <label class="qz-pill">
-            <input type="radio" name="category" value="Social Arts">
-            <span>Social Arts</span>
-          </label>
-          <label class="qz-pill">
-            <input type="radio" name="category" value="Others">
-            <span>Others</span>
-          </label>
-        </div>
-
-        <p class="qz-label">Suggested subjects</p>
-        <div id="suggest-chips" class="qz-chips"></div>
-
-        <p class="qz-label">Add any subject</p>
-        <div class="qz-add-row">
-          <input id="subject-input" type="text" placeholder="Type any subject" maxlength="60" autocomplete="off" data-suggest>
-          <button id="add-subject" type="button">Add</button>
-        </div>
-
-        <p class="qz-label">Your subjects</p>
-        <div id="selected-subjects" class="qz-chips"></div>
-        <p id="test-note" class="qz-note">Add at least one subject. Each subject gets 20 questions.</p>
-
-        <button id="start-test" class="quiz-submit" type="button" disabled style="margin-top: 1.25rem;">Start test</button>
-        <p id="test-status" class="settings-note" role="status"></p>
+        <p id="feedback" class="qz-note"></p>
+        <button id="next" class="primary-btn" type="button" hidden>Next question</button>
       </div>
 
-      <section id="test-area" hidden>
+      <div id="result-area" hidden>
+        <h2>Your result</h2>
+        <p id="score-text" class="qz-score"></p>
+        <p id="feedback-text" class="qz-note"></p>
+        <div id="review"></div>
+        <button id="retry" class="primary-btn" type="button">Try another topic</button>
+      </div>
+    </section>
+
+    <!-- TEST MODE: setup -->
+    <section id="test-start" class="panel" hidden>
+      <label class="qz-label" for="candidate">Candidate name</label>
+      <input id="candidate" type="text" maxlength="40" placeholder="Your name" autocomplete="name">
+
+      <p class="qz-label">Category</p>
+      <div class="qz-pills qz-wrap" role="radiogroup" aria-label="Category">
+        <label class="qz-pill">
+          <input type="radio" name="category" value="Science" checked>
+          <span>Science</span>
+        </label>
+        <label class="qz-pill">
+          <input type="radio" name="category" value="Technology">
+          <span>Technology</span>
+        </label>
+        <label class="qz-pill">
+          <input type="radio" name="category" value="Commerce">
+          <span>Commerce</span>
+        </label>
+        <label class="qz-pill">
+          <input type="radio" name="category" value="Social Arts">
+          <span>Social Arts</span>
+        </label>
+        <label class="qz-pill">
+          <input type="radio" name="category" value="Others">
+          <span>Others</span>
+        </label>
+      </div>
+
+      <p class="qz-label">Suggested subjects</p>
+      <div id="suggest-chips" class="qz-chips"></div>
+
+      <p class="qz-label">Add any subject</p>
+      <div class="qz-add-row">
+        <input id="subject-input" type="text" placeholder="Type any subject" maxlength="60" autocomplete="off" data-suggest>
+        <button id="add-subject" type="button">Add</button>
+      </div>
+
+      <p class="qz-label">Your subjects</p>
+      <div id="selected-subjects" class="qz-chips"></div>
+      <p id="test-note" class="qz-note"></p>
+
+      <button id="start-test" class="primary-btn" type="button" disabled>Start test</button>
+      <p id="test-status" class="qz-note" role="status"></p>
+    </section>
+
+    <!-- TEST MODE: playing -->
+    <section id="test-play" hidden>
+      <div id="test-area" hidden>
         <div class="cbt-top">
           <div>
             <span class="cbt-label">Candidate</span>
             <strong id="cbt-name"></strong>
           </div>
-          <div class="cbt-timer" id="cbt-timer" aria-live="off">00:00</div>
+          <div class="cbt-timer" id="cbt-timer">00:00</div>
         </div>
 
-        <div class="quiz-progress">
+        <div class="quiz-progress-head">
           <span id="test-progress"></span>
-          <div class="quiz-bar"><div id="test-bar"></div></div>
         </div>
+        <div class="quiz-bar"><div id="test-bar"></div></div>
 
         <div id="navigator" class="navigator" aria-label="Question navigator"></div>
         <p class="qz-note">Green numbers are answered. Tap any number to go to that question.</p>
@@ -526,13 +577,13 @@
         <div id="test-options" class="quiz-options"></div>
 
         <div class="qz-nav">
-          <button id="prev-q" class="qz-nav-btn" type="button">Previous</button>
-          <button id="next-q" class="qz-nav-btn primary" type="button">Next question</button>
+          <button id="prev-q" class="secondary-btn" type="button">Previous</button>
+          <button id="next-q" class="primary-btn" type="button" style="margin-top: 0;">Next question</button>
         </div>
 
         <div class="cbt-actions">
-          <button id="calc-toggle" class="qz-nav-btn" type="button">Calculator</button>
-          <button id="submit-exam" class="qz-nav-btn primary" type="button">Submit examination</button>
+          <button id="calc-toggle" class="secondary-btn" type="button">Calculator</button>
+          <button id="submit-exam" class="primary-btn" type="button" style="margin-top: 0;">Submit</button>
         </div>
         <p id="submit-note" class="qz-note" role="status"></p>
 
@@ -562,24 +613,28 @@
           </div>
           <p class="qz-note">Practice calculator. Use brackets for grouping.</p>
         </div>
-      </section>
+      </div>
 
       <section id="test-result" hidden>
         <h2 id="greeting"></h2>
         <p id="time-note" class="qz-note"></p>
         <div id="subject-scores"></div>
         <p id="overall" class="qz-score"></p>
-        <button id="toggle-review" class="qz-nav-btn" type="button" style="margin-top: 1rem; width: 100%;">Review answers</button>
+        <button id="toggle-review" class="secondary-btn" type="button" style="margin-top: 1rem; width: 100%;">Review answers</button>
         <div id="corrections-wrap" hidden>
           <div id="corrections"></div>
         </div>
-        <button id="new-test" class="hero-btn" type="button">Return to start</button>
+        <button id="new-test" class="primary-btn" type="button">Return to setup</button>
       </section>
-    </div>
+    </section>
 
-    <section id="history-area" hidden>
-      <h2 class="settings-label">Recent results</h2>
-      <ul id="history" class="quiz-history"></ul>
+    <!-- RECENT RESULTS: collapsed, shown only on setup screens -->
+    <section id="history" class="history" hidden>
+      <details>
+        <summary>Recent results</summary>
+        <ul id="history-list" class="history-list"></ul>
+        <button id="clear-history" class="history-clear" type="button">Clear recent results</button>
+      </details>
     </section>
   </main>
 
@@ -608,7 +663,7 @@
 
   <script>
     // Turns plain text maths into proper symbols:
-    // x^2 becomes a superscript, * becomes ×, <= becomes ≤, >= becomes ≥, sqrt(x) becomes √(x)
+    // x^2 becomes a superscript, * becomes ×, <= becomes ≤, sqrt(x) becomes √(x)
     function mathHtml(text) {
       var s = String(text == null ? '' : text)
         .replace(/&/g, '&amp;')
@@ -620,9 +675,100 @@
       s = s.replace(/\^(-?[A-Za-z0-9.]+)/g, '<sup>$1</sup>');
       s = s.replace(/sqrt\(([^()]+)\)/g, '√($1)');
       s = s.replace(/\*/g, '×');
-      s = s.replace(/\bpi\b/g, 'π');
       return s;
     }
+  </script>
+
+  <script>
+    // SHARED: recent results, and which screen is showing
+    var scholyResults = (function () {
+      var KEY = 'scholy-results';
+      var listEl = document.getElementById('history-list');
+      var box = document.getElementById('history');
+      var quickPlay = document.getElementById('quick-play');
+      var testPlay = document.getElementById('test-play');
+      var modePills = document.getElementById('mode-pills');
+
+      function load() {
+        try {
+          var list = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function render() {
+        var list = load();
+        listEl.innerHTML = '';
+        if (!list.length) {
+          var empty = document.createElement('li');
+          empty.className = 'history-empty';
+          empty.textContent = 'No results yet.';
+          listEl.appendChild(empty);
+          return;
+        }
+        list.forEach(function (entry) {
+          var li = document.createElement('li');
+          var title = document.createElement('div');
+          title.className = 'history-title';
+          title.textContent = entry.title;
+          var meta = document.createElement('div');
+          meta.className = 'history-meta';
+          meta.textContent = entry.score + ' out of ' + entry.total + ' · ' + entry.date;
+          li.appendChild(title);
+          li.appendChild(meta);
+          listEl.appendChild(li);
+        });
+      }
+
+      function save(entry) {
+        var list = load();
+        list.unshift(entry);
+        try {
+          localStorage.setItem(KEY, JSON.stringify(list.slice(0, 20)));
+        } catch (e) {}
+        render();
+      }
+
+      // Only show the results list and the mode choice on setup screens, never during a quiz
+      function updateVisibility() {
+        var playing = !quickPlay.hidden || !testPlay.hidden;
+        box.hidden = playing;
+        modePills.hidden = playing;
+      }
+
+      document.getElementById('clear-history').addEventListener('click', function () {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        render();
+      });
+
+      render();
+      updateVisibility();
+
+      return { save: save, updateVisibility: updateVisibility };
+    })();
+  </script>
+
+  <script>
+    // MODE SWITCH
+    (function () {
+      var quickStart = document.getElementById('quick-start');
+      var quickPlay = document.getElementById('quick-play');
+      var testStart = document.getElementById('test-start');
+      var testPlay = document.getElementById('test-play');
+
+      document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          var isTest = radio.value === 'test';
+          quickStart.hidden = isTest;
+          quickPlay.hidden = true;
+          testStart.hidden = !isTest;
+          testPlay.hidden = true;
+          scholyResults.updateVisibility();
+        });
+      });
+    })();
   </script>
 
   <script>
@@ -630,12 +776,14 @@
     (function () {
       // Your Vercel quiz server address (public, contains no keys)
       var WORKER_URL = 'https://scholy.vercel.app/api/quiz';
-      var HISTORY_KEY = 'scholy-quiz-history';
 
       var form = document.getElementById('quiz-form');
       var topicInput = document.getElementById('topic');
       var goBtn = document.getElementById('go');
       var statusEl = document.getElementById('status');
+      var quickStart = document.getElementById('quick-start');
+      var quickPlay = document.getElementById('quick-play');
+      var quickBack = document.getElementById('quick-back');
       var quizArea = document.getElementById('quiz-area');
       var progressText = document.getElementById('progress-text');
       var barFill = document.getElementById('bar-fill');
@@ -648,8 +796,6 @@
       var feedbackText = document.getElementById('feedback-text');
       var reviewEl = document.getElementById('review');
       var retryBtn = document.getElementById('retry');
-      var historyArea = document.getElementById('history-area');
-      var historyList = document.getElementById('history');
 
       var quiz = [];
       var index = 0;
@@ -667,6 +813,22 @@
         return checked ? checked.value : 'Easy';
       }
 
+      function showStart() {
+        quickPlay.hidden = true;
+        quickStart.hidden = false;
+        quizArea.hidden = true;
+        resultArea.hidden = true;
+        scholyResults.updateVisibility();
+      }
+
+      function showPlay() {
+        quickStart.hidden = true;
+        quickPlay.hidden = false;
+        quizArea.hidden = false;
+        resultArea.hidden = true;
+        scholyResults.updateVisibility();
+      }
+
       form.addEventListener('submit', function (event) {
         event.preventDefault();
         var topic = topicInput.value.trim();
@@ -679,8 +841,6 @@
 
       function loadQuiz(topic, difficulty) {
         goBtn.disabled = true;
-        quizArea.hidden = true;
-        resultArea.hidden = true;
         setStatus('Creating your quiz...');
 
         fetch(WORKER_URL, {
@@ -707,6 +867,7 @@
             review = [];
             goBtn.disabled = false;
             setStatus('');
+            showPlay();
             showQuestion();
           })
           .catch(function (err) {
@@ -816,78 +977,32 @@
           reviewEl.appendChild(box);
         });
 
-        saveHistory();
-        renderHistory();
-      }
-
-      retryBtn.addEventListener('click', function () {
-        resultArea.hidden = true;
-        quizArea.hidden = true;
-        setStatus('');
-        topicInput.focus();
-      });
-
-      function loadHistory() {
-        try {
-          var raw = localStorage.getItem(HISTORY_KEY);
-          var list = raw ? JSON.parse(raw) : [];
-          return Array.isArray(list) ? list : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveHistory() {
-        var list = loadHistory();
-        list.unshift({
-          topic: meta.topic,
-          difficulty: meta.difficulty,
+        scholyResults.save({
+          title: 'Quick quiz · ' + meta.topic + ' · ' + meta.difficulty,
           score: correct,
           total: quiz.length,
           date: new Date().toLocaleDateString()
         });
-        try {
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
-        } catch (e) {
-          // Storage unavailable: the result is still shown on screen
-        }
       }
 
-      function renderHistory() {
-        var list = loadHistory();
-        historyList.innerHTML = '';
-        historyArea.hidden = list.length === 0;
+      quickBack.addEventListener('click', function () {
+        setStatus('');
+        showStart();
+      });
 
-        list.forEach(function (item) {
-          var li = document.createElement('li');
-          li.textContent = item.topic + ' (' + item.difficulty + '): ' +
-            item.score + '/' + item.total + ' on ' + item.date;
-          historyList.appendChild(li);
-        });
-      }
-
-      renderHistory();
-    })();
-
-    // MODE SWITCH
-    (function () {
-      var quickMode = document.getElementById('quick-mode');
-      var testMode = document.getElementById('test-mode');
-
-      document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
-        radio.addEventListener('change', function () {
-          var isTest = radio.value === 'test';
-          quickMode.hidden = isTest;
-          testMode.hidden = !isTest;
-        });
+      retryBtn.addEventListener('click', function () {
+        setStatus('');
+        showStart();
+        topicInput.focus();
       });
     })();
+  </script>
 
-    // TEST MODE (exam style: one timer, navigator, calculator, submit and review)
+  <script>
+    // TEST MODE: one timer, navigator, calculator, submit and review
     (function () {
       // Same server as Quick quiz
       var WORKER_URL = 'https://scholy.vercel.app/api/quiz';
-      var HISTORY_KEY = 'scholy-quiz-history';
       var NAME_KEY = 'scholy-candidate-name';
       var PER_SUBJECT = 20;
       var TEST_LEVEL = 'Intermediate';
@@ -918,7 +1033,8 @@
       var testNote = document.getElementById('test-note');
       var startBtn = document.getElementById('start-test');
       var testStatus = document.getElementById('test-status');
-      var setupEl = document.getElementById('test-setup');
+      var testStart = document.getElementById('test-start');
+      var testPlay = document.getElementById('test-play');
       var testArea = document.getElementById('test-area');
       var cbtName = document.getElementById('cbt-name');
       var cbtTimer = document.getElementById('cbt-timer');
@@ -944,8 +1060,6 @@
       var correctionsWrap = document.getElementById('corrections-wrap');
       var corrections = document.getElementById('corrections');
       var newTestBtn = document.getElementById('new-test');
-      var historyArea = document.getElementById('history-area');
-      var historyList = document.getElementById('history');
 
       try {
         candidateInput.value = localStorage.getItem(NAME_KEY) || '';
@@ -1003,8 +1117,7 @@
           testNote.textContent = 'Add at least one subject. Each subject gets ' + PER_SUBJECT + ' questions.';
         } else {
           testNote.textContent = subjects.length + (subjects.length === 1 ? ' subject' : ' subjects') +
-            ' selected. Each gets ' + PER_SUBJECT + ' questions, with ' + (SECONDS_PER_QUESTION / 60) +
-            ' minute per question on one timer. Tap a subject to remove it.';
+            ' selected. Each gets ' + PER_SUBJECT + ' questions on one timer. Tap a subject to remove it.';
         }
       }
 
@@ -1027,7 +1140,7 @@
         subjectInput.value = '';
       });
 
-      // Asks the server for questions, one subject at a time, so the free limits are kept
+      // One subject at a time, so the free limits are kept
       function fetchQuestions(subject) {
         return fetch(WORKER_URL, {
           method: 'POST',
@@ -1093,14 +1206,16 @@
         timeLeft = items.length * SECONDS_PER_QUESTION;
 
         setTestStatus('');
-        setupEl.hidden = true;
-        resultEl.hidden = true;
+        startBtn.disabled = false;
+        testStart.hidden = true;
+        testPlay.hidden = false;
         testArea.hidden = false;
+        resultEl.hidden = true;
         calcEl.hidden = true;
         submitNote.textContent = '';
         cbtName.textContent = candidateName();
+        scholyResults.updateVisibility();
 
-        renderNavigator();
         renderItem();
         updateTimer();
 
@@ -1153,7 +1268,7 @@
         renderItem();
       });
 
-      // During the exam, no answers are revealed. Corrections come after submission.
+      // No answers are revealed during the exam. Corrections come after submission.
       function renderItem() {
         var item = items[pos];
         testProgress.textContent = 'Question ' + (pos + 1) + ' of ' + items.length + ' · ' + answeredCount() + ' answered';
@@ -1205,7 +1320,7 @@
         if (unanswered > 0 && !confirming) {
           confirming = true;
           submitNote.textContent = unanswered + ' question' + (unanswered === 1 ? '' : 's') +
-            ' unanswered. Tap Submit examination again to confirm.';
+            ' unanswered. Tap Submit again to confirm.';
           return;
         }
         clearInterval(timerId);
@@ -1230,8 +1345,8 @@
 
         greeting.textContent = 'Hi ' + name + ', here are your results';
         timeNote.textContent = auto
-          ? 'The timer finished, so the examination was submitted automatically.'
-          : 'Examination submitted with ' + answeredCount() + ' of ' + items.length + ' questions answered.';
+          ? 'The timer finished, so the test was submitted automatically.'
+          : 'Submitted with ' + answeredCount() + ' of ' + items.length + ' questions answered.';
 
         subjectScores.innerHTML = '';
         corrections.innerHTML = '';
@@ -1283,10 +1398,14 @@
         });
 
         var percent = grandTotal ? Math.round(grandCorrect / grandTotal * 100) : 0;
-        overall.textContent = 'Hi ' + name + ', your total score across all subjects is ' +
-          grandCorrect + ' out of ' + grandTotal + ' (' + percent + '%).';
+        overall.textContent = 'Total across all subjects: ' + grandCorrect + ' out of ' + grandTotal + ' (' + percent + '%).';
 
-        saveTestHistory(subjectList, grandCorrect, grandTotal);
+        scholyResults.save({
+          title: 'Test · ' + subjectList.join(', '),
+          score: grandCorrect,
+          total: grandTotal,
+          date: new Date().toLocaleDateString()
+        });
       }
 
       toggleReview.addEventListener('click', function () {
@@ -1294,46 +1413,16 @@
         toggleReview.textContent = correctionsWrap.hidden ? 'Review answers' : 'Hide answers';
       });
 
-      function saveTestHistory(subjectList, score, total) {
-        var list = [];
-        try {
-          var raw = localStorage.getItem(HISTORY_KEY);
-          list = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(list)) list = [];
-        } catch (e) {
-          list = [];
-        }
-
-        list.unshift({
-          topic: 'Test: ' + subjectList.join(', '),
-          difficulty: 'Test',
-          score: score,
-          total: total,
-          date: new Date().toLocaleDateString()
-        });
-
-        try {
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
-        } catch (e) {}
-
-        historyList.innerHTML = '';
-        historyArea.hidden = false;
-        list.forEach(function (item) {
-          var li = document.createElement('li');
-          li.textContent = item.topic + ' (' + item.difficulty + '): ' +
-            item.score + '/' + item.total + ' on ' + item.date;
-          historyList.appendChild(li);
-        });
-      }
-
       newTestBtn.addEventListener('click', function () {
         items = [];
         pos = 0;
         submitted = false;
         resultEl.hidden = true;
-        setupEl.hidden = false;
+        testPlay.hidden = true;
+        testStart.hidden = false;
         setTestStatus('');
         startBtn.disabled = subjects.length === 0;
+        scholyResults.updateVisibility();
       });
 
       // CALCULATOR: evaluates the expression itself, without using eval
@@ -1405,12 +1494,10 @@
           } catch (e) {
             calcDisplay.textContent = 'Error';
           }
+        } else if (current === '0' || current === 'Error') {
+          calcDisplay.textContent = v === '.' ? '0.' : v;
         } else {
-          if (current === '0' || current === 'Error') {
-            calcDisplay.textContent = v === '.' ? '0.' : v;
-          } else {
-            calcDisplay.textContent = current + v;
-          }
+          calcDisplay.textContent = current + v;
         }
       });
 
@@ -1421,4 +1508,4 @@
 
   <script src="search.js"></script>
 </body>
-          </html>
+  </html>
