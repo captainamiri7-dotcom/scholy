@@ -1,6 +1,52 @@
 const ALLOWED_ORIGIN = 'https://captainamiri7-dotcom.github.io';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
+// Finds every key named GROQ_API_KEY, GROQ_API_KEY_2, GROQ_API_KEY_3, and so on
+function getKeys() {
+  return Object.keys(process.env)
+    .filter((name) => /^GROQ_API_KEY(_\d+)?$/.test(name))
+    .sort((a, b) => keyNumber(a) - keyNumber(b))
+    .map((name) => process.env[name])
+    .filter(Boolean);
+}
+
+function keyNumber(name) {
+  const match = name.match(/_(\d+)$/);
+  return match ? parseInt(match[1], 10) : 1;
+}
+
+// Tries each key in turn. Moves to the next key if one fails or is rate-limited.
+async function callGroq(payload) {
+  const keys = getKeys();
+  if (keys.length === 0) {
+    return { ok: false, status: 500, text: 'No Groq keys are set in Vercel' };
+  }
+
+  let last = { ok: false, status: 502, text: 'No key succeeded' };
+
+  for (let i = 0; i < keys.length; i++) {
+    try {
+      const r = await fetch(GROQ_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${keys[i]}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      const text = await r.text();
+      if (r.ok) {
+        return { ok: true, status: r.status, text: text, keyUsed: i + 1 };
+      }
+      last = { ok: false, status: r.status, text: text, keyUsed: i + 1 };
+    } catch (e) {
+      last = { ok: false, status: 502, text: 'Could not reach Groq', keyUsed: i + 1 };
+    }
+  }
+
+  return last;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -10,22 +56,21 @@ module.exports = async function handler(req, res) {
     return res.status(204).end();
   }
 
-  const key = process.env.GROQ_API_KEY;
   const model = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
 
   if (req.method === 'GET') {
     if (req.query && req.query.test === '1') {
-      return testGroq(key, model, res);
+      return testGroq(model, res);
     }
-    return res.status(200).json({ status: 'ok', service: 'scholy-quiz', hasKey: Boolean(key) });
+    return res.status(200).json({
+      status: 'ok',
+      service: 'scholy-quiz',
+      keyCount: getKeys().length
+    });
   }
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Use POST' });
-  }
-
-  if (!key) {
-    return res.status(500).json({ error: 'The Groq key is missing from the server settings' });
   }
 
   let body = req.body || {};
@@ -50,40 +95,27 @@ module.exports = async function handler(req, res) {
     'Each question must have exactly 4 options. "answer" is the index (0 to 3) of the correct option. ' +
     'The explanation is one or two sentences.';
 
-  let aiResponse;
-  try {
-    aiResponse = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: model,
-        messages: [
-          { role: 'system', content: 'You write accurate educational quiz questions. Reply with JSON only.' },
-          { role: 'user', content: prompt }
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.4
-      })
-    });
-  } catch (e) {
-    return res.status(502).json({ error: 'AI service could not be reached' });
-  }
+  const result = await callGroq({
+    model: model,
+    messages: [
+      { role: 'system', content: 'You write accurate educational quiz questions. Reply with JSON only.' },
+      { role: 'user', content: prompt }
+    ],
+    response_format: { type: 'json_object' },
+    temperature: 0.4
+  });
 
-  if (!aiResponse.ok) {
-    const detail = await aiResponse.text();
+  if (!result.ok) {
     return res.status(502).json({
       error: 'AI service unavailable',
-      groqStatus: aiResponse.status,
-      detail: detail.slice(0, 300)
+      groqStatus: result.status,
+      detail: result.text.slice(0, 300)
     });
   }
 
   let parsed;
   try {
-    const data = await aiResponse.json();
+    const data = JSON.parse(result.text);
     parsed = JSON.parse(data.choices[0].message.content);
   } catch (e) {
     return res.status(502).json({ error: 'AI returned an unreadable answer' });
@@ -108,27 +140,18 @@ module.exports = async function handler(req, res) {
   return res.status(200).json({ topic, difficulty, source: 'ai', questions: valid });
 };
 
-// Sends one tiny request to Groq and reports the result
-async function testGroq(key, model, res) {
-  if (!key) {
-    return res.status(200).json({ ok: false, problem: 'GROQ_API_KEY is missing' });
-  }
-  try {
-    const r = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: model,
-        messages: [{ role: 'user', content: 'Reply with the word OK' }],
-        max_tokens: 5
-      })
-    });
-    const text = await r.text();
-    return res.status(200).json({ ok: r.ok, groqStatus: r.status, detail: text.slice(0, 400) });
-  } catch (e) {
-    return res.status(200).json({ ok: false, problem: 'Could not reach Groq' });
-  }
-}
+// Sends one tiny request through the key list and reports the result
+async function testGroq(model, res) {
+  const result = await callGroq({
+    model: model,
+    messages: [{ role: 'user', content: 'Reply with the word OK' }],
+    max_tokens: 5
+  });
+  return res.status(200).json({
+    ok: result.ok,
+    groqStatus: result.status,
+    keyCount: getKeys().length,
+    keyUsed: result.keyUsed || null,
+    detail: result.text.slice(0, 300)
+  });
+      }
