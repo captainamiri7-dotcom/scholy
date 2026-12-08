@@ -24,8 +24,7 @@
 
     .quiz-search { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
 
-    .quiz-search input,
-    .quiz-search select {
+    .quiz-search input[type="text"] {
       font: inherit;
       box-sizing: border-box;
       width: 100%;
@@ -36,12 +35,56 @@
       color: var(--text);
     }
 
-    .quiz-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+    .quiz-search input[type="text"]:focus {
+      outline: none;
+      border-color: var(--highlight);
+    }
 
-    .quiz-row button {
+    /* Difficulty: three pill buttons that match the theme */
+    .difficulty {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      padding: 0.35rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .diff-option { position: relative; }
+
+    .diff-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .diff-option span {
+      display: block;
+      padding: 0.7rem 0.4rem;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .diff-option input:checked + span {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .diff-option input:focus-visible + span {
+      outline: 2px solid var(--highlight);
+      outline-offset: 2px;
+    }
+
+    .quiz-submit {
+      width: 100%;
+      padding: 0.95rem;
       border: 0;
       border-radius: 12px;
-      padding: 0 1.2rem;
       background: var(--accent);
       color: var(--on-accent);
       font: inherit;
@@ -49,7 +92,9 @@
       cursor: pointer;
     }
 
-    .quiz-row button:disabled { opacity: 0.5; cursor: default; }
+    .quiz-submit:disabled { opacity: 0.5; cursor: default; }
+
+    .quiz-submit:active { opacity: 0.85; }
 
     .quiz-progress { margin-top: 1.5rem; }
 
@@ -109,27 +154,37 @@
   </style>
 </head>
 <body>
-    <header class="site-header">
+  <header class="site-header">
     <div class="site-logo">
       <img class="site-mark" src="scholy-mark.png" alt="">
       <img class="site-word" src="scholy-word.png" alt="SCHOLY">
     </div>
     <p class="site-motto">Discover. Learn. Understand. Excel.</p>
-    </header>
+  </header>
+
   <main class="page">
     <h1>Quiz</h1>
     <p class="page-intro">Search any topic and test yourself.</p>
 
     <form id="quiz-form" class="quiz-search">
       <input id="topic" type="text" placeholder="Search any topic, e.g. photosynthesis" maxlength="80" autocomplete="off">
-      <div class="quiz-row">
-        <select id="difficulty" aria-label="Difficulty">
-          <option>Easy</option>
-          <option>Intermediate</option>
-          <option>Advanced</option>
-        </select>
-        <button type="submit" id="go">Create quiz</button>
+
+      <div class="difficulty" role="radiogroup" aria-label="Difficulty">
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="Easy" checked>
+          <span>Easy</span>
+        </label>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="Intermediate">
+          <span>Intermediate</span>
+        </label>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="Advanced">
+          <span>Advanced</span>
+        </label>
       </div>
+
+      <button type="submit" id="go" class="quiz-submit">Create quiz</button>
     </form>
 
     <p id="status" class="settings-note" role="status"></p>
@@ -190,7 +245,6 @@
 
       var form = document.getElementById('quiz-form');
       var topicInput = document.getElementById('topic');
-      var difficultySelect = document.getElementById('difficulty');
       var goBtn = document.getElementById('go');
       var statusEl = document.getElementById('status');
       var quizArea = document.getElementById('quiz-area');
@@ -219,6 +273,11 @@
         statusEl.textContent = message || '';
       }
 
+      function selectedDifficulty() {
+        var checked = form.querySelector('input[name="difficulty"]:checked');
+        return checked ? checked.value : 'Easy';
+      }
+
       form.addEventListener('submit', function (event) {
         event.preventDefault();
         var topic = topicInput.value.trim();
@@ -226,7 +285,7 @@
           setStatus('Please enter a topic of at least 2 characters.');
           return;
         }
-        loadQuiz(topic, difficultySelect.value);
+        loadQuiz(topic, selectedDifficulty());
       });
 
       function loadQuiz(topic, difficulty) {
