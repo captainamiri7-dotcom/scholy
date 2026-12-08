@@ -1,145 +1,418 @@
-const ALLOWED_ORIGIN = 'https://captainamiri7-dotcom.github.io';
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz | SCHOLY</title>
 
-export default {
-  async fetch(request, env) {
-    const cors = {
-      'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type'
-    };
+  <!-- Sets the saved theme before the page is drawn, so there is no flash -->
+  <script>
+    (function () {
+      var mode = localStorage.getItem('scholy-theme') || 'system';
+      var dark = mode === 'dark' ||
+        (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: cors });
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    [hidden] { display: none !important; }
+
+    .quiz-search { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+
+    .quiz-search input,
+    .quiz-search select {
+      font: inherit;
+      box-sizing: border-box;
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
     }
 
-    if (request.method === 'GET') {
-      const url = new URL(request.url);
-      if (url.searchParams.get('test') === '1') {
-        return testGroq(env, cors);
+    .quiz-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+
+    .quiz-row button {
+      border: 0;
+      border-radius: 12px;
+      padding: 0 1.2rem;
+      background: var(--accent);
+      color: var(--on-accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-row button:disabled { opacity: 0.5; cursor: default; }
+
+    .quiz-progress { margin-top: 1.5rem; }
+
+    .quiz-bar {
+      height: 4px;
+      margin-top: 0.5rem;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    #bar-fill {
+      height: 100%;
+      width: 0;
+      background: var(--highlight);
+      transition: width 0.4s ease;
+    }
+
+    .quiz-options { display: grid; gap: 0.6rem; margin-top: 1rem; }
+
+    .quiz-option {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .quiz-option.is-correct { border-color: #2E7D5B; background: rgba(46, 125, 91, 0.12); }
+    .quiz-option.is-wrong { border-color: #A33A3A; background: rgba(163, 58, 58, 0.12); }
+    .quiz-option:disabled { cursor: default; }
+    .quiz-option:focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
+
+    #feedback { min-height: 1.4em; }
+
+    .quiz-review {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .quiz-review p { margin: 0.3rem 0 0; color: var(--muted); }
+
+    .quiz-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+
+    .quiz-history li {
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Quiz</h1>
+    <p class="page-intro">Search any topic and test yourself.</p>
+
+    <form id="quiz-form" class="quiz-search">
+      <input id="topic" type="text" placeholder="Search any topic, e.g. photosynthesis" maxlength="80" autocomplete="off">
+      <div class="quiz-row">
+        <select id="difficulty" aria-label="Difficulty">
+          <option>Easy</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+        </select>
+        <button type="submit" id="go">Create quiz</button>
+      </div>
+    </form>
+
+    <p id="status" class="settings-note" role="status"></p>
+
+    <section id="quiz-area" hidden>
+      <div class="quiz-progress">
+        <span id="progress-text"></span>
+        <div class="quiz-bar"><div id="bar-fill"></div></div>
+      </div>
+      <h2 id="q-text"></h2>
+      <div id="options" class="quiz-options"></div>
+      <p id="feedback" class="settings-note"></p>
+      <button id="next" class="hero-btn" type="button" hidden>Next question</button>
+    </section>
+
+    <section id="result-area" hidden>
+      <h2>Your result</h2>
+      <p id="score-text"></p>
+      <p id="feedback-text" class="settings-note"></p>
+      <div id="review"></div>
+      <button id="retry" class="hero-btn" type="button">Try another quiz</button>
+    </section>
+
+    <section id="history-area" hidden>
+      <h2 class="settings-label">Recent results</h2>
+      <ul id="history" class="quiz-history"></ul>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="quiz.html" class="active" aria-current="page">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>
+      <span>Quiz</span>
+    </a>
+    <a href="#research">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <span>Research</span>
+    </a>
+    <a href="#learn">
+      <svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+      <span>Learn</span>
+    </a>
+    <a href="settings.html">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="18" r="2"/></svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <script>
+    (function () {
+      // Your Cloudflare Worker address (public, contains no keys)
+      var WORKER_URL = 'https://scholy-quiz.captainamiri7.workers.dev';
+      var HISTORY_KEY = 'scholy-quiz-history';
+
+      var form = document.getElementById('quiz-form');
+      var topicInput = document.getElementById('topic');
+      var difficultySelect = document.getElementById('difficulty');
+      var goBtn = document.getElementById('go');
+      var statusEl = document.getElementById('status');
+      var quizArea = document.getElementById('quiz-area');
+      var progressText = document.getElementById('progress-text');
+      var barFill = document.getElementById('bar-fill');
+      var qText = document.getElementById('q-text');
+      var optionsEl = document.getElementById('options');
+      var feedbackEl = document.getElementById('feedback');
+      var nextBtn = document.getElementById('next');
+      var resultArea = document.getElementById('result-area');
+      var scoreText = document.getElementById('score-text');
+      var feedbackText = document.getElementById('feedback-text');
+      var reviewEl = document.getElementById('review');
+      var retryBtn = document.getElementById('retry');
+      var historyArea = document.getElementById('history-area');
+      var historyList = document.getElementById('history');
+
+      var quiz = [];
+      var index = 0;
+      var correct = 0;
+      var answered = false;
+      var review = [];
+      var meta = { topic: '', difficulty: '' };
+
+      function setStatus(message) {
+        statusEl.textContent = message || '';
       }
-      return json({ status: 'ok', service: 'scholy-quiz', hasKey: Boolean(env.GROQ_API_KEY) }, 200, cors);
-    }
 
-    if (request.method !== 'POST') {
-      return json({ error: 'Use POST' }, 405, cors);
-    }
-
-    let body;
-    try {
-      body = await request.json();
-    } catch (e) {
-      return json({ error: 'Invalid request' }, 400, cors);
-    }
-
-    const topic = String(body.topic || '').trim().slice(0, 80);
-    const difficulty = ['Easy', 'Intermediate', 'Advanced'].includes(body.difficulty)
-      ? body.difficulty
-      : 'Easy';
-    const count = Math.min(Math.max(parseInt(body.count, 10) || 5, 1), 10);
-
-    if (topic.length < 2) {
-      return json({ error: 'Please enter a topic' }, 400, cors);
-    }
-
-    if (!env.GROQ_API_KEY) {
-      return json({ error: 'The Groq key is missing from the Worker settings' }, 500, cors);
-    }
-
-    const prompt =
-      `Create ${count} multiple-choice quiz questions about "${topic}" at ${difficulty} level. ` +
-      'Return only JSON in this shape: ' +
-      '{"questions":[{"question":"...","options":["A","B","C","D"],"answer":0,"explanation":"..."}]}. ' +
-      'Each question must have exactly 4 options. "answer" is the index (0 to 3) of the correct option. ' +
-      'The explanation is one or two sentences.';
-
-    let aiResponse;
-    try {
-      aiResponse = await fetch(GROQ_URL, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${env.GROQ_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-          messages: [
-            { role: 'system', content: 'You write accurate educational quiz questions. Reply with JSON only.' },
-            { role: 'user', content: prompt }
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.4
-        })
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var topic = topicInput.value.trim();
+        if (topic.length < 2) {
+          setStatus('Please enter a topic of at least 2 characters.');
+          return;
+        }
+        loadQuiz(topic, difficultySelect.value);
       });
-    } catch (e) {
-      return json({ error: 'AI service could not be reached' }, 502, cors);
-    }
 
-    if (!aiResponse.ok) {
-      const detail = await aiResponse.text();
-      return json({
-        error: 'AI service unavailable',
-        groqStatus: aiResponse.status,
-        detail: detail.slice(0, 300)
-      }, 502, cors);
-    }
+      function loadQuiz(topic, difficulty) {
+        goBtn.disabled = true;
+        quizArea.hidden = true;
+        resultArea.hidden = true;
+        setStatus('Creating your quiz...');
 
-    const data = await aiResponse.json();
-    let parsed;
-    try {
-      parsed = JSON.parse(data.choices[0].message.content);
-    } catch (e) {
-      return json({ error: 'AI returned an unreadable answer' }, 502, cors);
-    }
+        fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: topic, difficulty: difficulty, count: 5 })
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) {
+                throw new Error(data.error || 'Could not create the quiz. Please try again.');
+              }
+              return data;
+            });
+          })
+          .then(function (data) {
+            if (!data.questions || !data.questions.length) {
+              throw new Error('No questions were returned. Try a different topic.');
+            }
+            quiz = data.questions;
+            meta = { topic: data.topic || topic, difficulty: data.difficulty || difficulty };
+            index = 0;
+            correct = 0;
+            review = [];
+            goBtn.disabled = false;
+            setStatus('');
+            showQuestion();
+          })
+          .catch(function (err) {
+            goBtn.disabled = false;
+            setStatus(err.message || 'Something went wrong. Please try again.');
+          });
+      }
 
-    const questions = Array.isArray(parsed.questions) ? parsed.questions : [];
-    const valid = questions.filter((q) =>
-      typeof q.question === 'string' &&
-      Array.isArray(q.options) &&
-      q.options.length === 4 &&
-      q.options.every((o) => typeof o === 'string') &&
-      Number.isInteger(q.answer) &&
-      q.answer >= 0 &&
-      q.answer <= 3 &&
-      typeof q.explanation === 'string'
-    );
+      function showQuestion() {
+        var q = quiz[index];
+        answered = false;
+        quizArea.hidden = false;
+        resultArea.hidden = true;
 
-    if (valid.length === 0) {
-      return json({ error: 'No valid questions were produced' }, 502, cors);
-    }
+        progressText.textContent = 'Question ' + (index + 1) + ' of ' + quiz.length;
+        barFill.style.width = (index / quiz.length * 100) + '%';
+        qText.textContent = q.question;
+        feedbackEl.textContent = '';
+        nextBtn.hidden = true;
 
-    return json({ topic, difficulty, source: 'ai', questions: valid }, 200, cors);
-  }
-};
+        optionsEl.innerHTML = '';
+        q.options.forEach(function (text, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'quiz-option';
+          b.setAttribute('data-i', String(i));
+          b.textContent = text;
+          optionsEl.appendChild(b);
+        });
+      }
 
-// Sends one tiny request to Groq and reports what Groq says
-async function testGroq(env, cors) {
-  if (!env.GROQ_API_KEY) {
-    return json({ ok: false, problem: 'GROQ_API_KEY is missing' }, 200, cors);
-  }
-  try {
-    const res = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-        messages: [{ role: 'user', content: 'Reply with the word OK' }],
-        max_tokens: 5
-      })
-    });
-    const text = await res.text();
-    return json({ ok: res.ok, groqStatus: res.status, detail: text.slice(0, 400) }, 200, cors);
-  } catch (e) {
-    return json({ ok: false, problem: 'Could not reach Groq' }, 200, cors);
-  }
-}
+      // Scoring happens here, in the browser, not in the AI
+      optionsEl.addEventListener('click', function (event) {
+        var btn = event.target.closest('.quiz-option');
+        if (!btn || answered) return;
 
-function json(obj, status, headers) {
-  return new Response(JSON.stringify(obj), {
-    status: status || 200,
-    headers: Object.assign({}, headers, { 'Content-Type': 'application/json' })
-  });
-}
+        answered = true;
+        var chosen = parseInt(btn.getAttribute('data-i'), 10);
+        var q = quiz[index];
+        var buttons = optionsEl.querySelectorAll('.quiz-option');
+
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].disabled = true;
+          if (i === q.answer) buttons[i].classList.add('is-correct');
+        }
+
+        if (chosen === q.answer) {
+          correct++;
+          feedbackEl.textContent = 'Correct. ' + q.explanation;
+        } else {
+          btn.classList.add('is-wrong');
+          feedbackEl.textContent = 'Not quite. ' + q.explanation;
+        }
+
+        review.push({
+          question: q.question,
+          correctText: q.options[q.answer],
+          explanation: q.explanation,
+          wasRight: chosen === q.answer
+        });
+
+        nextBtn.textContent = index + 1 < quiz.length ? 'Next question' : 'See my result';
+        nextBtn.hidden = false;
+      });
+
+      nextBtn.addEventListener('click', function () {
+        index++;
+        if (index < quiz.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      function showResult() {
+        quizArea.hidden = true;
+        resultArea.hidden = false;
+
+        var percent = Math.round(correct / quiz.length * 100);
+        scoreText.textContent = 'You scored ' + correct + ' out of ' + quiz.length + ' (' + percent + '%).';
+
+        if (percent >= 80) {
+          feedbackText.textContent = 'Excellent work. You know this topic well.';
+        } else if (percent >= 50) {
+          feedbackText.textContent = 'Good effort. Read the explanations below to fill the gaps.';
+        } else {
+          feedbackText.textContent = 'Keep going. Read the explanations below and try again.';
+        }
+
+        reviewEl.innerHTML = '';
+        review.forEach(function (item, n) {
+          var box = document.createElement('div');
+          box.className = 'quiz-review';
+
+          var title = document.createElement('strong');
+          title.textContent = (n + 1) + '. ' + item.question;
+
+          var answer = document.createElement('p');
+          answer.textContent = (item.wasRight ? 'Correct answer: ' : 'Correct answer was: ') + item.correctText;
+
+          var explain = document.createElement('p');
+          explain.textContent = item.explanation;
+
+          box.appendChild(title);
+          box.appendChild(answer);
+          box.appendChild(explain);
+          reviewEl.appendChild(box);
+        });
+
+        saveHistory();
+        renderHistory();
+      }
+
+      retryBtn.addEventListener('click', function () {
+        resultArea.hidden = true;
+        quizArea.hidden = true;
+        setStatus('');
+        topicInput.focus();
+      });
+
+      function loadHistory() {
+        try {
+          var raw = localStorage.getItem(HISTORY_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        var list = loadHistory();
+        list.unshift({
+          topic: meta.topic,
+          difficulty: meta.difficulty,
+          score: correct,
+          total: quiz.length,
+          date: new Date().toLocaleDateString()
+        });
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+        } catch (e) {
+          // Storage unavailable: the result is still shown on screen
+        }
+      }
+
+      function renderHistory() {
+        var list = loadHistory();
+        historyList.innerHTML = '';
+        historyArea.hidden = list.length === 0;
+
+        list.forEach(function (item) {
+          var li = document.createElement('li');
+          li.textContent = item.topic + ' (' + item.difficulty + '): ' +
+            item.score + '/' + item.total + ' on ' + item.date;
+          historyList.appendChild(li);
+        });
+      }
+
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
