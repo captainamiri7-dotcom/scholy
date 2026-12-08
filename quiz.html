@@ -44,26 +44,6 @@
       line-height: 0;
     }
 
-    /* Pill choices */
-    .qz-pills {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 0.4rem;
-      padding: 0.35rem;
-      margin-top: 1.25rem;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface);
-    }
-
-    .qz-pills.qz-wrap {
-      grid-auto-flow: row;
-      grid-auto-columns: auto;
-      grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-      margin-top: 0;
-    }
-
     .qz-pill { position: relative; }
 
     .qz-pill input {
@@ -94,127 +74,6 @@
       outline-offset: 2px;
     }
 
-    .panel { margin-top: 1.25rem; }
-
-    .qz-label {
-      display: block;
-      margin: 1.25rem 0 0.5rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .qz-note {
-      margin: 0.75rem 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    input[type="text"] {
-      font: inherit;
-      box-sizing: border-box;
-      width: 100%;
-      padding: 0.8rem 0.95rem;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--highlight);
-    }
-
-    input[type="text"]:disabled { opacity: 0.5; }
-
-    .primary-btn {
-      width: 100%;
-      margin-top: 0.75rem;
-      padding: 0.95rem;
-      border: 0;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--on-accent);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .primary-btn:disabled { opacity: 0.5; cursor: default; }
-    .primary-btn:active { opacity: 0.85; }
-
-    .secondary-btn {
-      padding: 0.9rem;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .secondary-btn:disabled { opacity: 0.5; cursor: default; }
-
-    .back-link {
-      margin-top: 1rem;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--muted);
-      font: inherit;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    /* Subject capsules */
-    .qz-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-    .qz-chip {
-      padding: 0.5rem 0.95rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .qz-chip:disabled { opacity: 0.5; cursor: default; }
-
-    /* Chosen subjects: filled capsules */
-    .qz-chip.is-removable,
-    .qz-chip.is-picked {
-      background: var(--accent);
-      color: var(--on-accent);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .qz-chip.is-loading { color: var(--muted); border-style: dashed; cursor: default; }
-    .qz-chip.is-failed { border-color: #A33A3A; color: #A33A3A; background: var(--surface); }
-
-    .qz-add-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 0.5rem;
-    }
-
-    .qz-add-row button {
-      border: 0;
-      border-radius: 12px;
-      padding: 0 1.1rem;
-      background: var(--accent);
-      color: var(--on-accent);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .qz-add-row button:disabled { opacity: 0.5; cursor: default; }
-
-    /* Progress */
     .quiz-progress-head {
       display: flex;
       justify-content: space-between;
@@ -298,11 +157,55 @@
 
     .cbt-timer.is-low { color: #A33A3A; }
 
+    /* Subject tabs: move between subjects during the test */
+    .subject-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .subject-tab {
+      flex: 0 0 auto;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .subject-tab small {
+      margin-left: 0.4rem;
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    .subject-tab.is-current {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    .subject-tab.is-complete small::after { content: " ✓"; }
+
+    .subject-caption {
+      margin: 0.75rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
     .navigator {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(2.3rem, 1fr));
       gap: 0.4rem;
-      margin-top: 1rem;
+      margin-top: 0.75rem;
     }
 
     .nav-num {
@@ -381,12 +284,6 @@
     .calc-key.is-eq { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 
     /* Results */
-    .qz-score {
-      margin: 0.5rem 0 0;
-      font-weight: 600;
-      color: var(--text);
-    }
-
     .quiz-review {
       margin-top: 1rem;
       padding: 0.9rem 1rem;
@@ -580,13 +477,16 @@
           <div class="cbt-timer" id="cbt-timer">00:00</div>
         </div>
 
+        <div id="subject-tabs" class="subject-tabs" role="tablist" aria-label="Subjects"></div>
+
         <div class="quiz-progress-head">
           <span id="test-progress"></span>
         </div>
         <div class="quiz-bar"><div id="test-bar"></div></div>
 
-        <div id="navigator" class="navigator" aria-label="Question navigator"></div>
-        <p class="qz-note">Green numbers are answered. Tap any number to go to that question.</p>
+        <p id="subject-caption" class="subject-caption"></p>
+        <div id="navigator" class="navigator" aria-label="Questions in this subject"></div>
+        <p class="qz-note">Green numbers are answered. Tap a number to go to that question, or a subject above to switch.</p>
 
         <p id="test-subject" class="qz-label"></p>
         <h2 id="test-q"></h2>
@@ -1056,6 +956,8 @@
       var testArea = document.getElementById('test-area');
       var cbtName = document.getElementById('cbt-name');
       var cbtTimer = document.getElementById('cbt-timer');
+      var subjectTabs = document.getElementById('subject-tabs');
+      var subjectCaption = document.getElementById('subject-caption');
       var navigator_ = document.getElementById('navigator');
       var testProgress = document.getElementById('test-progress');
       var testBar = document.getElementById('test-bar');
@@ -1357,17 +1259,73 @@
         return items.filter(function (it) { return it.chosen !== null; }).length;
       }
 
+      // Subjects in the order they were added to the test
+      function subjectNames() {
+        var names = [];
+        items.forEach(function (it) {
+          if (names.indexOf(it.subject) === -1) names.push(it.subject);
+        });
+        return names;
+      }
+
+      // Subject tabs: tap one to jump to its first question
+      function renderSubjectTabs() {
+        var current = items[pos].subject;
+        subjectTabs.innerHTML = '';
+
+        subjectNames().forEach(function (name) {
+          var mine = items.filter(function (it) { return it.subject === name; });
+          var done = mine.filter(function (it) { return it.chosen !== null; }).length;
+
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'subject-tab' +
+            (name === current ? ' is-current' : '') +
+            (done === mine.length ? ' is-complete' : '');
+          b.setAttribute('role', 'tab');
+          b.setAttribute('aria-selected', name === current ? 'true' : 'false');
+          b.setAttribute('data-subject', name);
+          b.innerHTML = mathHtml(name) + '<small>' + done + '/' + mine.length + '</small>';
+          subjectTabs.appendChild(b);
+        });
+
+        var active = subjectTabs.querySelector('.is-current');
+        if (active && active.scrollIntoView) {
+          active.scrollIntoView({ block: 'nearest', inline: 'center' });
+        }
+      }
+
+      subjectTabs.addEventListener('click', function (event) {
+        var b = event.target.closest('.subject-tab');
+        if (!b || submitted) return;
+        var name = b.getAttribute('data-subject');
+        var first = items.findIndex(function (it) { return it.subject === name; });
+        if (first >= 0) {
+          pos = first;
+          renderItem();
+        }
+      });
+
+      // Numbers shown are only for the current subject, to keep the grid easy to follow
       function renderNavigator() {
+        var current = items[pos].subject;
         navigator_.innerHTML = '';
+
         items.forEach(function (it, i) {
+          if (it.subject !== current) return;
+
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'nav-num' + (it.chosen !== null ? ' is-answered' : '') + (i === pos ? ' is-current' : '');
           b.setAttribute('data-i', String(i));
-          b.setAttribute('aria-label', 'Question ' + (i + 1));
-          b.textContent = String(i + 1);
+          b.setAttribute('aria-label', 'Question ' + it.number);
+          b.textContent = String(it.number);
           navigator_.appendChild(b);
         });
+
+        var mine = items.filter(function (it) { return it.subject === current; });
+        var done = mine.filter(function (it) { return it.chosen !== null; }).length;
+        subjectCaption.textContent = current + ': ' + done + ' of ' + mine.length + ' answered';
       }
 
       navigator_.addEventListener('click', function (event) {
@@ -1376,6 +1334,19 @@
         pos = Number(b.getAttribute('data-i'));
         renderItem();
       });
+
+      // Next moves into the next subject when the current one is finished
+      function updateNextLabel() {
+        if (pos >= items.length - 1) {
+          nextBtn.textContent = 'Last question';
+          nextBtn.disabled = true;
+          return;
+        }
+        nextBtn.disabled = false;
+        var here = items[pos].subject;
+        var there = items[pos + 1].subject;
+        nextBtn.textContent = here === there ? 'Next question' : 'Next subject: ' + there;
+      }
 
       // No answers are revealed during the exam. Corrections come after submission.
       function renderItem() {
@@ -1396,7 +1367,8 @@
         });
 
         prevBtn.disabled = pos === 0;
-        nextBtn.disabled = pos === items.length - 1;
+        updateNextLabel();
+        renderSubjectTabs();
         renderNavigator();
       }
 
@@ -1447,10 +1419,7 @@
 
       function showResults(auto) {
         var name = candidateName();
-        var subjectList = [];
-        items.forEach(function (it) {
-          if (subjectList.indexOf(it.subject) === -1) subjectList.push(it.subject);
-        });
+        var subjectList = subjectNames();
 
         greeting.textContent = 'Hi ' + name + ', here are your results';
         timeNote.textContent = auto
