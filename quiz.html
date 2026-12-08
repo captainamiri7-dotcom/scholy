@@ -167,7 +167,7 @@
     <p class="page-intro">Search any topic and test yourself.</p>
 
     <form id="quiz-form" class="quiz-search">
-      <input id="topic" type="text" placeholder="Search any topic, e.g. photosynthesis" maxlength="80" autocomplete="off">
+      <input id="topic" type="text" placeholder="Search any topic, e.g. photosynthesis" maxlength="80" autocomplete="off" data-suggest>
 
       <div class="difficulty" role="radiogroup" aria-label="Difficulty">
         <label class="diff-option">
@@ -480,5 +480,7 @@
       renderHistory();
     })();
   </script>
+
+  <script src="search.js"></script>
 </body>
 </html>
