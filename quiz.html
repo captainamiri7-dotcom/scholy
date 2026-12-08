@@ -22,6 +22,29 @@
   <style>
     [hidden] { display: none !important; }
 
+    /* Question text: Inter with lining numerals, so 0 looks like 0, not o */
+    #q-text,
+    #test-q {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      font-variant-numeric: lining-nums;
+    }
+
+    .quiz-option,
+    .quiz-review,
+    .quiz-review strong {
+      font-variant-numeric: lining-nums;
+    }
+
+    /* Powers, such as x^2, sit above the line */
+    sup {
+      font-size: 0.72em;
+      vertical-align: super;
+      line-height: 0;
+    }
+
     /* Pill choices */
     .qz-pills {
       display: grid;
@@ -584,6 +607,25 @@
   </nav>
 
   <script>
+    // Turns plain text maths into proper symbols:
+    // x^2 becomes a superscript, * becomes ×, <= becomes ≤, >= becomes ≥, sqrt(x) becomes √(x)
+    function mathHtml(text) {
+      var s = String(text == null ? '' : text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      s = s.replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
+      s = s.replace(/\^\(([^()]+)\)/g, '<sup>$1</sup>');
+      s = s.replace(/\^(-?[A-Za-z0-9.]+)/g, '<sup>$1</sup>');
+      s = s.replace(/sqrt\(([^()]+)\)/g, '√($1)');
+      s = s.replace(/\*/g, '×');
+      s = s.replace(/\bpi\b/g, 'π');
+      return s;
+    }
+  </script>
+
+  <script>
     // QUICK QUIZ
     (function () {
       // Your Vercel quiz server address (public, contains no keys)
@@ -681,7 +723,7 @@
 
         progressText.textContent = 'Question ' + (index + 1) + ' of ' + quiz.length;
         barFill.style.width = (index / quiz.length * 100) + '%';
-        qText.textContent = q.question;
+        qText.innerHTML = mathHtml(q.question);
         feedbackEl.textContent = '';
         nextBtn.hidden = true;
 
@@ -691,7 +733,7 @@
           b.type = 'button';
           b.className = 'quiz-option';
           b.setAttribute('data-i', String(i));
-          b.textContent = text;
+          b.innerHTML = mathHtml(text);
           optionsEl.appendChild(b);
         });
       }
@@ -760,13 +802,13 @@
           box.className = 'quiz-review ' + (item.wasRight ? 'is-right' : 'is-wrong');
 
           var title = document.createElement('strong');
-          title.textContent = (n + 1) + '. ' + item.question;
+          title.innerHTML = (n + 1) + '. ' + mathHtml(item.question);
 
           var answer = document.createElement('p');
-          answer.textContent = (item.wasRight ? 'Correct answer: ' : 'Correct answer was: ') + item.correctText;
+          answer.innerHTML = (item.wasRight ? 'Correct answer: ' : 'Correct answer was: ') + mathHtml(item.correctText);
 
           var explain = document.createElement('p');
-          explain.textContent = item.explanation;
+          explain.innerHTML = mathHtml(item.explanation);
 
           box.appendChild(title);
           box.appendChild(answer);
@@ -1117,7 +1159,7 @@
         testProgress.textContent = 'Question ' + (pos + 1) + ' of ' + items.length + ' · ' + answeredCount() + ' answered';
         testBar.style.width = (pos / items.length * 100) + '%';
         testSubject.textContent = item.subject + ' · question ' + item.number + ' of ' + item.total;
-        testQ.textContent = item.question;
+        testQ.innerHTML = mathHtml(item.question);
 
         testOptions.innerHTML = '';
         item.options.forEach(function (text, i) {
@@ -1125,7 +1167,7 @@
           b.type = 'button';
           b.className = 'quiz-option' + (item.chosen === i ? ' is-selected' : '');
           b.setAttribute('data-i', String(i));
-          b.textContent = text;
+          b.innerHTML = mathHtml(text);
           testOptions.appendChild(b);
         });
 
@@ -1221,16 +1263,16 @@
             box.className = 'quiz-review ' + (right ? 'is-right' : 'is-wrong');
 
             var title = document.createElement('strong');
-            title.textContent = it.number + '. ' + it.question;
+            title.innerHTML = it.number + '. ' + mathHtml(it.question);
 
             var yours = document.createElement('p');
-            yours.textContent = 'Your answer: ' + (it.chosen === null ? 'No answer' : it.options[it.chosen]);
+            yours.innerHTML = 'Your answer: ' + (it.chosen === null ? 'No answer' : mathHtml(it.options[it.chosen]));
 
             var correctLine = document.createElement('p');
-            correctLine.textContent = 'Correct answer: ' + it.options[it.answer];
+            correctLine.innerHTML = 'Correct answer: ' + mathHtml(it.options[it.answer]);
 
             var explain = document.createElement('p');
-            explain.textContent = it.explanation;
+            explain.innerHTML = mathHtml(it.explanation);
 
             box.appendChild(title);
             box.appendChild(yours);
@@ -1379,4 +1421,4 @@
 
   <script src="search.js"></script>
 </body>
-</html>
+          </html>
