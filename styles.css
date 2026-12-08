@@ -344,11 +344,10 @@ h3 {
   flex-direction: column;
   align-items: stretch;
 }
-
 .splash-line {
   height: 4px;
   margin-top: 6px;
-  background: #B88D82;
+  background: #292139;
   transform-origin: left center;
   transform: scaleX(0);
 }
