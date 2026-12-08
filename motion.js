@@ -1,4 +1,4 @@
-// SCHOLY motion: splash screen (4 seconds, ring before name), hero entrance and scroll reveals.
+// SCHOLY motion: splash screen (4 seconds, ring, then name, then line), hero entrance and scroll reveals.
 (function () {
   if (!window.gsap) return;
 
@@ -25,6 +25,7 @@
 
     var mark = splash.querySelector('.splash-mark');
     var word = splash.querySelector('.splash-word');
+    var line = splash.querySelector('.splash-line');
     var burst = splash.querySelector('.splash-burst');
 
     var splashTl = gsap.timeline({
@@ -42,24 +43,31 @@
       0.1
     );
 
-    // 0.5 to 1.4: the shockwave ring appears and spreads out (before the name)
+    // 0.5 to 1.4: the shockwave ring spreads out (before the name)
     splashTl.fromTo(burst,
       { opacity: 0.7, scale: 0.4 },
       { opacity: 0, scale: 5, duration: 0.9, ease: 'power2.out' },
       0.5
     );
 
-    // 1.2 to 2.2: the name is wiped on from left to right (after the ring)
+    // 1.2 to 2.2: the name is wiped on from left to right
     splashTl.fromTo(word,
       { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)' },
       { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.0, ease: 'power2.inOut' },
       1.2
     );
 
-    // 2.2 to 3.2: the full logo holds on screen (nothing moves)
+    // 2.2 to 2.7: the line draws out from the left, under the name
+    splashTl.fromTo(line,
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.5, ease: 'power2.out' },
+      2.2
+    );
 
-    // 3.2 to 3.6: the arch and name lift and fade, one after the other
-    splashTl.to([mark, word], {
+    // 2.7 to 3.2: the full logo holds on screen (nothing moves)
+
+    // 3.2 to 3.6: the arch, name and line lift and fade
+    splashTl.to([mark, word, line], {
       opacity: 0,
       y: -10,
       duration: 0.3,
