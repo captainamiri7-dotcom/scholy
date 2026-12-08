@@ -45,12 +45,6 @@
 
     .home-block p { margin: 0; }
 
-    .demo-note {
-      margin-top: 0.75rem !important;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
     .fact-card {
       padding: 1.2rem 1.3rem;
       border-radius: 16px;
@@ -142,28 +136,10 @@
       background: var(--surface);
     }
 
-    .update-card .status {
-      display: inline-block;
-      margin-bottom: 0.4rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      background: var(--border);
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
     .update-card strong {
       display: block;
       font-family: var(--font-heading);
       font-size: 1.05rem;
-    }
-
-    .update-card p {
-      margin-top: 0.35rem;
-      font-size: 0.9rem;
-      color: var(--muted);
     }
   </style>
 </head>
@@ -209,16 +185,14 @@
     <span class="block-tag">Daily knowledge</span>
     <h2 id="daily-title">Did you know?</h2>
     <div class="fact-card">
-      <p id="daily-fact">Loading today's fact...</p>
+      <p id="daily-fact"></p>
     </div>
-    <p class="demo-note">A new fact appears each day. Demonstration content.</p>
   </section>
 
   <section class="home-block" aria-labelledby="featured-title">
     <span class="block-tag">Featured topics</span>
     <h2 id="featured-title">Start with a topic</h2>
     <div class="chip-row" id="featured-chips"></div>
-    <p class="demo-note">These change each day. They are highlights, not limits. Search any topic in Quiz.</p>
   </section>
 
   <section class="home-block" aria-labelledby="learn-title">
@@ -244,27 +218,22 @@
     <span class="block-tag">Weekly challenge</span>
     <div class="challenge">
       <h2 id="challenge-title">This week: test yourself</h2>
-      <p>Choose any topic, pick a level and answer five questions. Your recent results are saved on this device.</p>
+      <p>Five questions on any topic you choose.</p>
       <a class="challenge-btn" href="quiz.html">Start the challenge</a>
     </div>
   </section>
 
   <section class="home-block" aria-labelledby="updates-title">
-    <span class="block-tag">Latest educational updates</span>
+    <span class="block-tag">Latest updates (sample)</span>
     <h2 id="updates-title">Updates</h2>
     <div class="card-grid">
       <div class="update-card">
-        <span class="status">Example</span>
         <strong>Exam timetable announcement</strong>
-        <p>Each update will show its official source, publication date, last verified date and status: upcoming, open, closed or unverified.</p>
       </div>
       <div class="update-card">
-        <span class="status">Example</span>
         <strong>Scholarship deadline</strong>
-        <p>Closed opportunities will never appear as open. Deadlines will be checked against the official provider.</p>
       </div>
     </div>
-    <p class="demo-note">These are examples of how verified updates will look. No live announcements are shown yet.</p>
   </section>
 
   <section class="placeholder" id="research">
