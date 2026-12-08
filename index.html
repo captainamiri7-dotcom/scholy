@@ -18,18 +18,163 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* Home sections */
+    .home-block {
+      max-width: 640px;
+      margin: 3rem auto 0;
+    }
+
+    .block-tag {
+      display: inline-block;
+      margin: 0 0 0.5rem;
+      padding: 0.25rem 0.7rem;
+      border: 1px solid var(--highlight);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .home-block h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.6rem;
+    }
+
+    .home-block p { margin: 0; }
+
+    .demo-note {
+      margin-top: 0.75rem !important;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .fact-card {
+      padding: 1.2rem 1.3rem;
+      border-radius: 16px;
+      border-left: 3px solid var(--highlight);
+      background: var(--surface);
+    }
+
+    .fact-card p { font-size: 1.02rem; line-height: 1.55; color: var(--text); }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      padding: 0.5rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .chip:active { opacity: 0.85; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .card-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .mini-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .mini-card strong {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+    }
+
+    .mini-card span {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .challenge {
+      padding: 1.3rem 1.3rem 1.4rem;
+      border-radius: 18px;
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .challenge h2,
+    .challenge p { color: var(--on-accent); }
+
+    .challenge p { opacity: 0.9; margin-top: 0.4rem; }
+
+    .challenge-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.7rem 1.2rem;
+      border-radius: 12px;
+      background: var(--on-accent);
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .challenge-btn:active { opacity: 0.85; }
+
+    .update-card {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .update-card .status {
+      display: inline-block;
+      margin-bottom: 0.4rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .update-card strong {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+    }
+
+    .update-card p {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-    <div class="splash" id="splash" aria-hidden="true">
+  <div class="splash" id="splash" aria-hidden="true">
     <div class="splash-burst"></div>
     <div class="splash-lockup">
       <img class="splash-mark" src="scholy-mark.png" alt="">
-      <div class="splash-text">
-        <img class="splash-word" src="scholy-word.png" alt="">
-        <div class="splash-line"></div>
-      </div>
+      <img class="splash-word" src="scholy-word.png" alt="">
     </div>
-    </div>
+  </div>
 
   <main class="hero">
     <p class="eyebrow">Discover. Learn. Understand. Excel.</p>
@@ -58,6 +203,68 @@
         <span>Articles and learning resources</span>
       </a>
     </div>
+  </section>
+
+  <section class="home-block" aria-labelledby="daily-title">
+    <span class="block-tag">Daily knowledge</span>
+    <h2 id="daily-title">Did you know?</h2>
+    <div class="fact-card">
+      <p id="daily-fact">Loading today's fact...</p>
+    </div>
+    <p class="demo-note">A new fact appears each day. Demonstration content.</p>
+  </section>
+
+  <section class="home-block" aria-labelledby="featured-title">
+    <span class="block-tag">Featured topics</span>
+    <h2 id="featured-title">Start with a topic</h2>
+    <div class="chip-row" id="featured-chips"></div>
+    <p class="demo-note">These change each day. They are highlights, not limits. Search any topic in Quiz.</p>
+  </section>
+
+  <section class="home-block" aria-labelledby="learn-title">
+    <span class="block-tag">Recommended learning</span>
+    <h2 id="learn-title">Good places to begin</h2>
+    <div class="card-grid">
+      <a class="mini-card" href="#learn">
+        <strong>Study skills</strong>
+        <span>How to plan, revise and remember what you read</span>
+      </a>
+      <a class="mini-card" href="#learn">
+        <strong>Reading comprehension</strong>
+        <span>Finding the main idea and the evidence behind it</span>
+      </a>
+      <a class="mini-card" href="#learn">
+        <strong>Everyday maths</strong>
+        <span>Percentages, ratios and working with numbers</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-block" aria-labelledby="challenge-title">
+    <span class="block-tag">Weekly challenge</span>
+    <div class="challenge">
+      <h2 id="challenge-title">This week: test yourself</h2>
+      <p>Choose any topic, pick a level and answer five questions. Your recent results are saved on this device.</p>
+      <a class="challenge-btn" href="quiz.html">Start the challenge</a>
+    </div>
+  </section>
+
+  <section class="home-block" aria-labelledby="updates-title">
+    <span class="block-tag">Latest educational updates</span>
+    <h2 id="updates-title">Updates</h2>
+    <div class="card-grid">
+      <div class="update-card">
+        <span class="status">Example</span>
+        <strong>Exam timetable announcement</strong>
+        <p>Each update will show its official source, publication date, last verified date and status: upcoming, open, closed or unverified.</p>
+      </div>
+      <div class="update-card">
+        <span class="status">Example</span>
+        <strong>Scholarship deadline</strong>
+        <p>Closed opportunities will never appear as open. Deadlines will be checked against the official provider.</p>
+      </div>
+    </div>
+    <p class="demo-note">These are examples of how verified updates will look. No live announcements are shown yet.</p>
   </section>
 
   <section class="placeholder" id="research">
@@ -105,6 +312,63 @@
 
     // Checks whether the visitor has asked for less motion in their phone settings
     window.SCHOLY_REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Today's date as a number, so the daily content changes once per day
+    var dayOfYear = (function () {
+      var start = new Date(new Date().getFullYear(), 0, 0);
+      return Math.floor((new Date() - start) / 86400000);
+    })();
+
+    // Daily knowledge: one fact per day
+    (function () {
+      var facts = [
+        'Plants make most of their food by photosynthesis, using light, water and carbon dioxide.',
+        'Octopuses have three hearts. Two pump blood to the gills, and one pumps it to the rest of the body.',
+        'A day on Venus is longer than a year on Venus.',
+        'Bananas are botanically berries, but strawberries are not.',
+        'Water boils at a lower temperature at high altitude, because the air pressure is lower.',
+        'Honey does not spoil easily, which is why edible honey has been found in ancient Egyptian tombs.'
+      ];
+
+      var el = document.getElementById('daily-fact');
+      if (el) el.textContent = facts[dayOfYear % facts.length];
+    })();
+
+    // Featured topics: five topics per day, moving through the list each day
+    (function () {
+      var topics = [
+        'Photosynthesis',
+        'Probability',
+        'The Renaissance',
+        'Climate and weather',
+        'Basic economics',
+        'How the heart works',
+        'Fractions and decimals',
+        'Ancient Egypt',
+        'Electricity basics',
+        'Shakespeare',
+        'The water cycle',
+        'Supply and demand',
+        'Solar system',
+        'Human rights',
+        'Chemical reactions'
+      ];
+
+      var container = document.getElementById('featured-chips');
+      if (!container) return;
+
+      var count = 5;
+      var start = (dayOfYear * count) % topics.length;
+
+      for (var i = 0; i < count; i++) {
+        var topic = topics[(start + i) % topics.length];
+        var a = document.createElement('a');
+        a.className = 'chip';
+        a.href = 'quiz.html';
+        a.textContent = topic;
+        container.appendChild(a);
+      }
+    })();
   </script>
   <script src="motion.js"></script>
 </body>
